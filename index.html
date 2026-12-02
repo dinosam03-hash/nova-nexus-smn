@@ -254,52 +254,11 @@ const firebaseConfig = {
   appId: "1:1067337138111:web:f04a9afc96892ec9a3ab0a"
 };
 
-const MEMBROS = {
-  "samuel": { cargo: "Supremo Comandante", senha: "k9p2xm", pilar: true, nivel: 100 },
-  "leonardo": { cargo: "Comandante de Frota", senha: "q7m4vz", pilar: true, nivel: 95 },
-  "talles": { cargo: "Coadjutor Geral", senha: "r3nutj", pilar: true, nivel: 90 },
-  "maria clara": { cargo: "Comandante", senha: "h6t1kc", nivel: 70 },
-  "gael": { cargo: "Comandante", senha: "f5j7nd", nivel: 70 },
-  "juan": { cargo: "Comandante", senha: "m8c3ys", nivel: 70 },
-  "Lucas Alves": { cargo: "Comandante", senha: "j7me35", nivel: 70 },
-  "noah": { cargo: "Comandante", senha: "z1a9ue", nivel: 70 },
-  "gabriel coutinho": { cargo: "Comandante", senha: "d7k2hs", nivel: 70 },
-  "rafael": { cargo: "Comandante", senha: "v5n8qm", nivel: 70 },
-  "felipe": { cargo: "Comandante", senha: "w4k9pz", nivel: 70 },
-  "davi": { cargo: "Comandante", senha: "y7c2nm", nivel: 70 },
-  "ana leticia": { cargo: "Capitão", senha: "g3y6pb", nivel: 50 },
-  "ana letícia": { cargo: "Capitão", senha: "g3y6pb", nivel: 50 },
-  "luana": { cargo: "Capitão", senha: "c9r4wx", nivel: 50 },
-  "gabriela": { cargo: "Capitão", senha: "t2m7kf", nivel: 50 },
-  "lais": { cargo: "Capitão", senha: "n6h1jq", nivel: 50 },
-  "laís": { cargo: "Capitão", senha: "n6h1jq", nivel: 50 },
-  "pietra": { cargo: "Capitão", senha: "u3b7hw", nivel: 50 },
-  "vitoria": { cargo: "Capitão", senha: "e9m4zc", nivel: 50 },
-  "vitória": { cargo: "Capitão", senha: "e9m4zc", nivel: 50 },
-  "lorena gomes": { cargo: "Capitão", senha: "x6t8pr", nivel: 50 },
-  "maria eduarda": { cargo: "Capitão", senha: "o4n1gs", nivel: 50 },
-  "lorenzo ricardo": { cargo: "Capitão", senha: "h5v9ma", nivel: 50 },
-  "theo": { cargo: "Diretor", senha: "w8s3ld", nivel: 30 },
-  "théo": { cargo: "Diretor", senha: "w8s3ld", nivel: 30 },
-  "manuella": { cargo: "Diretor", senha: "a4p9ve", nivel: 30 },
-  "esmael": { cargo: "Diretor", senha: "j1f6qt", nivel: 30 },
-  "enri": { cargo: "Diretor", senha: "l2q5ky", nivel: 30 },
-  "maria alicia": { cargo: "Diretor", senha: "i8w3df", nivel: 30 },
-  "maria alícia": { cargo: "Diretor", senha: "i8w3df", nivel: 30 },
-  "luiz": { cargo: "Diretor", senha: "r7c2pk", nivel: 30 },
-  "mateo": { cargo: "Diretor", senha: "q9j4tn", nivel: 30 },
-  "caio": { cargo: "Diretor", senha: "z3l6wb", nivel: 30 },
-  "ezequiel": { cargo: "Diretor", senha: "m1s8ye", nivel: 30 },
-  "rebecca": { cargo: "Diretor", senha: "k4d7ux", nivel: 30 },
-  "laura": { cargo: "Diretor", senha: "p6h2nf", nivel: 30 }
-};
-
-const EXPULSOS = new Set(["maria canto"]);
-const EMOJIS = ["🔥","🛡️","✅","💀"];
+const EXPULSOS = new Set(["maria-canto", "maria canto"]);
+const EMOJIS = ["🔥", "🛡️", "✅", "💀"];
 const MAX_IMG_KB = 350;
 const MAX_AUDIO_SEC = 20;
 
-/* canais e nível mínimo */
 const CANAIS = [
   { id: "geral", nome: "# geral", min: 0 },
   { id: "comandantes", nome: "# comandantes", min: 70 },
@@ -319,7 +278,7 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
 let user = null;
-let modo = "canal"; // canal | dm | grupo
+let modo = "canal";
 let canalAtual = "geral";
 let alvoDM = null;
 let grupoAtual = null;
@@ -332,6 +291,7 @@ let gravando = false;
 let replyTo = null;
 let editKey = null;
 let pinData = null;
+
 const msgCache = new Map();
 const msgNodes = new Map();
 const channelUnread = {};
@@ -339,88 +299,285 @@ const audioMsg = new Audio("https://actions.google.com/sounds/v1/cartoon/cartoon
 
 const $ = id => document.getElementById(id);
 const el = {
-  login: $("login"), nome: $("nome"), senha: $("senha"), loginErro: $("loginErro"), btnLogin: $("btnLogin"),
-  messages: $("messages"), msgInput: $("msgInput"), btnSend: $("btnSend"),
-  btnLink: $("btnLink"), btnImg: $("btnImg"), btnAudio: $("btnAudio"), imgInput: $("imgInput"),
-  conn: $("conn"), who: $("who"), sideName: $("sideName"), sideCargo: $("sideCargo"),
-  canalTitulo: $("canalTitulo"), modoLabel: $("modoLabel"), onlineList: $("onlineList"),
-  typingIndicator: $("typingIndicator"), listaMembros: $("listaMembros"),
-  modalLink: $("modalLink"), linkUrl: $("linkUrl"), linkNome: $("linkNome"), linkOk: $("linkOk"), linkCancel: $("linkCancel"),
-  dmList: $("dmList"), grupoList: $("grupoList"), canalList: $("canalList"),
-  replyBar: $("replyBar"), replyPreview: $("replyPreview"), replyCancel: $("replyCancel"),
-  buscaCanal: $("buscaCanal"), modalEdit: $("modalEdit"), editTexto: $("editTexto"), editOk: $("editOk"), editCancel: $("editCancel"),
-  pinBar: $("pinBar"), pinText: $("pinText"), pinClear: $("pinClear"),
-  btnNotif: $("btnNotif"), notifBadge: $("notifBadge"), modalNotif: $("modalNotif"), notifList: $("notifList"), notifClose: $("notifClose"), notifClear: $("notifClear"),
-  btnGrupo: $("btnGrupo"), modalGrupo: $("modalGrupo"), grupoNome: $("grupoNome"), grupoMembros: $("grupoMembros"), grupoOk: $("grupoOk"), grupoCancel: $("grupoCancel"),
-  btnStats: $("btnStats"), modalStats: $("modalStats"), statsBody: $("statsBody"), statsClose: $("statsClose")
+  login: $("login"),
+  nome: $("nome"),
+  senha: $("senha"),
+  loginErro: $("loginErro"),
+  btnLogin: $("btnLogin"),
+  messages: $("messages"),
+  msgInput: $("msgInput"),
+  btnSend: $("btnSend"),
+  btnLink: $("btnLink"),
+  btnImg: $("btnImg"),
+  btnAudio: $("btnAudio"),
+  imgInput: $("imgInput"),
+  conn: $("conn"),
+  who: $("who"),
+  sideName: $("sideName"),
+  sideCargo: $("sideCargo"),
+  canalTitulo: $("canalTitulo"),
+  modoLabel: $("modoLabel"),
+  onlineList: $("onlineList"),
+  typingIndicator: $("typingIndicator"),
+  listaMembros: $("listaMembros"),
+  modalLink: $("modalLink"),
+  linkUrl: $("linkUrl"),
+  linkNome: $("linkNome"),
+  linkOk: $("linkOk"),
+  linkCancel: $("linkCancel"),
+  dmList: $("dmList"),
+  grupoList: $("grupoList"),
+  canalList: $("canalList"),
+  replyBar: $("replyBar"),
+  replyPreview: $("replyPreview"),
+  replyCancel: $("replyCancel"),
+  buscaCanal: $("buscaCanal"),
+  modalEdit: $("modalEdit"),
+  editTexto: $("editTexto"),
+  editOk: $("editOk"),
+  editCancel: $("editCancel"),
+  pinBar: $("pinBar"),
+  pinText: $("pinText"),
+  pinClear: $("pinClear"),
+  btnNotif: $("btnNotif"),
+  notifBadge: $("notifBadge"),
+  modalNotif: $("modalNotif"),
+  notifList: $("notifList"),
+  notifClose: $("notifClose"),
+  notifClear: $("notifClear"),
+  btnGrupo: $("btnGrupo"),
+  modalGrupo: $("modalGrupo"),
+  grupoNome: $("grupoNome"),
+  grupoMembros: $("grupoMembros"),
+  grupoOk: $("grupoOk"),
+  grupoCancel: $("grupoCancel"),
+  btnStats: $("btnStats"),
+  modalStats: $("modalStats"),
+  statsBody: $("statsBody"),
+  statsClose: $("statsClose")
 };
 
-Object.keys(MEMBROS).forEach(n => {
-  const opt = document.createElement("option");
-  opt.value = n.replace(/\b\w/g, c => c.toUpperCase());
-  el.listaMembros.appendChild(opt);
-});
+/* =========================
+   HELPERS
+========================= */
+function norm(s) {
+  return String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .replace(/\s+/g, " ");
+}
 
-function norm(s){
-  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ");
+function uidFromName(nome) {
+  return norm(nome).replace(/\s+/g, "-");
 }
-function uidFromName(nome){ return norm(nome).replace(/\s+/g,"-"); }
-function escapeHtml(str){
-  return String(str??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
-function formatHora(ts){
-  try { return new Date(typeof ts==="number"?ts:Date.now()).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }
-  catch { return "--:--"; }
+
+function formatHora(ts) {
+  try {
+    return new Date(typeof ts === "number" ? ts : Date.now())
+      .toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "--:--";
+  }
 }
-function setOnlineUI(on){
+
+function setOnlineUI(on) {
   el.conn.className = on ? "on" : "off";
   el.conn.textContent = on ? "● ONLINE" : "● OFFLINE";
 }
-function playMsgSound(){
-  try { audioMsg.currentTime=0; audioMsg.volume=.3; audioMsg.play().catch(()=>{}); } catch {}
-}
-function setTitleBadge(){
-  document.title = unread>0 ? `(${unread}) SMN — Nova Nexus` : "SMN — Sistema de Mensagens Nova Nexus";
-}
-window.addEventListener("focus", ()=>{ unread=0; setTitleBadge(); });
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ unread=0; setTitleBadge(); }});
 
-function nivelUser(){ return user?.nivel ?? 0; }
-function podeCanal(c){ return nivelUser() >= (c.min||0); }
-function podeFixar(){ return nivelUser() >= 70 || user?.pilar; }
-function podeStats(){ return nivelUser() >= 50 || user?.pilar; }
+function playMsgSound() {
+  try {
+    audioMsg.currentTime = 0;
+    audioMsg.volume = 0.3;
+    audioMsg.play().catch(() => {});
+  } catch {}
+}
 
-function caminhoMsgs(){
-  if (modo==="dm" && alvoDM) return `smn/dm/${[norm(user.nome),norm(alvoDM)].sort().join("_")}`;
-  if (modo==="grupo" && grupoAtual) return `smn/grupos/${grupoAtual}/msgs`;
+function setTitleBadge() {
+  document.title = unread > 0
+    ? `(${unread}) SMN — Nova Nexus`
+    : "SMN — Sistema de Mensagens Nova Nexus";
+}
+
+window.addEventListener("focus", () => {
+  unread = 0;
+  setTitleBadge();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    unread = 0;
+    setTitleBadge();
+  }
+});
+
+function nivelUser() {
+  return user?.nivel ?? 0;
+}
+
+function podeCanal(c) {
+  return nivelUser() >= (c.min || 0);
+}
+
+function podeFixar() {
+  return nivelUser() >= 70 || !!user?.pilar;
+}
+
+function podeStats() {
+  return nivelUser() >= 50 || !!user?.pilar;
+}
+
+function caminhoMsgs() {
+  if (modo === "dm" && alvoDM) {
+    return `smn/dm/${[norm(user.nome), norm(alvoDM)].sort().join("_")}`;
+  }
+  if (modo === "grupo" && grupoAtual) {
+    return `smn/grupos/${grupoAtual}/msgs`;
+  }
   return `smn/canais/${canalAtual}/msgs`;
 }
-function caminhoTyping(){
-  if (modo==="dm" && alvoDM) return `smn/typing/dm_${[norm(user.nome),norm(alvoDM)].sort().join("_")}`;
-  if (modo==="grupo" && grupoAtual) return `smn/typing/grupo_${grupoAtual}`;
+
+function caminhoTyping() {
+  if (modo === "dm" && alvoDM) {
+    return `smn/typing/dm_${[norm(user.nome), norm(alvoDM)].sort().join("_")}`;
+  }
+  if (modo === "grupo" && grupoAtual) {
+    return `smn/typing/grupo_${grupoAtual}`;
+  }
   return `smn/typing/${canalAtual}`;
 }
-function caminhoPin(){
-  if (modo==="grupo" && grupoAtual) return `smn/grupos/${grupoAtual}/pinned`;
-  if (modo==="canal") return `smn/canais/${canalAtual}/pinned`;
+
+function caminhoPin() {
+  if (modo === "grupo" && grupoAtual) return `smn/grupos/${grupoAtual}/pinned`;
+  if (modo === "canal") return `smn/canais/${canalAtual}/pinned`;
   return null;
 }
-function caminhoRead(){
-  if (modo==="dm" && alvoDM) return `smn/reads/dm_${[norm(user.nome),norm(alvoDM)].sort().join("_")}/${user.uid}`;
-  if (modo==="grupo" && grupoAtual) return `smn/reads/grupo_${grupoAtual}/${user.uid}`;
+
+function caminhoRead() {
+  if (modo === "dm" && alvoDM) {
+    return `smn/reads/dm_${[norm(user.nome), norm(alvoDM)].sort().join("_")}/${user.uid}`;
+  }
+  if (modo === "grupo" && grupoAtual) {
+    return `smn/reads/grupo_${grupoAtual}/${user.uid}`;
+  }
   return `smn/reads/canal_${canalAtual}/${user.uid}`;
 }
 
-function renderCanais(){
+/* =========================
+   AUTH / USUÁRIOS (FIREBASE)
+========================= */
+function senhaDoRegistro(reg) {
+  if (!reg) return null;
+  // futuro:
+  // if (reg.senhaHash) return { tipo: "hash", valor: reg.senhaHash };
+  return { tipo: "plain", valor: reg.senha ?? null };
+}
+
+function senhaBate(digitada, reg) {
+  const info = senhaDoRegistro(reg);
+  if (!info || info.valor == null) return false;
+  if (info.tipo === "plain") return digitada === info.valor;
+  return false;
+}
+
+async function buscarUsuario(nome) {
+  const alvo = norm(nome);
+  if (!alvo) return null;
+
+  const idDireto = uidFromName(nome);
+  const snapDireto = await get(ref(db, `smn/usuarios/${idDireto}`));
+  if (snapDireto.exists()) {
+    return { id: idDireto, ...snapDireto.val() };
+  }
+
+  const snapAll = await get(ref(db, "smn/usuarios"));
+  if (!snapAll.exists()) return null;
+
+  const all = snapAll.val();
+  for (const [id, reg] of Object.entries(all)) {
+    if (!reg) continue;
+    if (norm(id) === alvo) return { id, ...reg };
+    if (norm(reg.nome || "") === alvo) return { id, ...reg };
+  }
+  return null;
+}
+
+async function criarUsuario(nome, senha, cargo, nivel = 0, pilar = false) {
+  const id = uidFromName(nome);
+  if (!id) throw new Error("Nome inválido");
+
+  const payload = {
+    nome: String(nome).trim(),
+    senha: String(senha),
+    cargo: String(cargo || "Membro"),
+    nivel: Number(nivel) || 0,
+    pilar: !!pilar,
+    atualizadoEm: Date.now()
+  };
+
+  await set(ref(db, `smn/usuarios/${id}`), payload);
+  return { id, ...payload };
+}
+
+function montarUser(reg) {
+  return {
+    uid: reg.id || uidFromName(reg.nome),
+    nome: reg.nome || "Sem nome",
+    cargo: reg.cargo || "Membro",
+    pilar: !!reg.pilar,
+    nivel: Number(reg.nivel) || 0
+  };
+}
+
+async function carregarListaMembrosLogin() {
+  try {
+    const snap = await get(ref(db, "smn/usuarios"));
+    if (!snap.exists()) return;
+    el.listaMembros.innerHTML = "";
+    Object.values(snap.val()).forEach(u => {
+      if (!u?.nome) return;
+      const opt = document.createElement("option");
+      opt.value = u.nome;
+      el.listaMembros.appendChild(opt);
+    });
+  } catch (e) {
+    console.error("Falha ao carregar membros:", e);
+  }
+}
+
+async function opcoesMembrosParaGrupo() {
+  const snap = await get(ref(db, "smn/usuarios"));
+  if (!snap.exists()) return "";
+  return Object.entries(snap.val())
+    .filter(([id]) => id !== user.uid)
+    .map(([, u]) => `<option value="${escapeHtml(u.nome)}">${escapeHtml(u.nome)}</option>`)
+    .join("");
+}
+
+/* =========================
+   UI CANAIS
+========================= */
+function renderCanais() {
   el.canalList.innerHTML = CANAIS.map(c => {
     const lock = !podeCanal(c);
     const u = channelUnread[c.id] || 0;
-    return `<button class="channel ${canalAtual===c.id&&modo==='canal'?'active':''}" data-canal="${c.id}" ${lock?'disabled style="opacity:.45"':''}>
-      <span>${c.nome}${lock?' 🔒':''}</span>
-      ${u>0?`<span class="pill">${u}</span>`:''}
+    return `<button class="channel ${canalAtual === c.id && modo === "canal" ? "active" : ""}" data-canal="${c.id}" ${lock ? "disabled style='opacity:.45'" : ""}>
+      <span>${c.nome}${lock ? " 🔒" : ""}</span>
+      ${u > 0 ? `<span class="pill">${u}</span>` : ""}
     </button>`;
   }).join("");
-  el.canalList.querySelectorAll(".channel").forEach(btn=>{
+
+  el.canalList.querySelectorAll(".channel").forEach(btn => {
     btn.onclick = () => {
       if (btn.disabled) return alert("Sem permissão pra este canal.");
       entrarCanal(btn.dataset.canal);
@@ -428,14 +585,16 @@ function renderCanais(){
   });
 }
 
-function destacarMencoes(texto){
+/* =========================
+   MENSAGENS / RENDER
+========================= */
+function destacarMencoes(texto) {
   return escapeHtml(texto).replace(/@([\wÀ-ÿ]+(?:\s+[\wÀ-ÿ]+)?)/g, (full, nome) => {
-    const hit = norm(nome) === norm(user?.nome||"") || Object.keys(MEMBROS).some(k => norm(k)===norm(nome));
-    return hit ? `<span class="men">@${escapeHtml(nome)}</span>` : full;
+    return `<span class="men">@${escapeHtml(nome)}</span>`;
   });
 }
 
-function extrairMencoes(texto){
+function extrairMencoes(texto) {
   const out = [];
   const re = /@([\wÀ-ÿ]+(?:\s+[\wÀ-ÿ]+)?)/g;
   let m;
@@ -443,27 +602,35 @@ function extrairMencoes(texto){
   return out;
 }
 
-function contarReacao(reacoes, emoji){
+function contarReacao(reacoes, emoji) {
   const v = reacoes?.[emoji];
   if (!v) return 0;
   if (typeof v === "number") return v;
   return Object.keys(v).length;
 }
-function euReagi(reacoes, emoji){
+
+function euReagi(reacoes, emoji) {
   if (!user) return false;
   const v = reacoes?.[emoji];
   return !!(v && typeof v === "object" && v[user.uid]);
 }
-function podeApagar(m){ return !!(user && m && (m.uid===user.uid || user.pilar || nivelUser()>=90)); }
-function podeEditar(m){ return !!(user && m && m.uid===user.uid); }
 
-function renderReacoes(m, key){
+function podeApagar(m) {
+  return !!(user && m && (m.uid === user.uid || user.pilar || nivelUser() >= 90));
+}
+
+function podeEditar(m) {
+  return !!(user && m && m.uid === user.uid);
+}
+
+function renderReacoes(m, key) {
   const reacoes = m.reacoes || {};
-  let html = EMOJIS.map(e=>{
-    const n = contarReacao(reacoes,e);
-    const ativo = euReagi(reacoes,e) ? " ativo" : "";
+  let html = EMOJIS.map(e => {
+    const n = contarReacao(reacoes, e);
+    const ativo = euReagi(reacoes, e) ? " ativo" : "";
     return `<button class="${ativo.trim()}" data-react="${e}" data-key="${escapeHtml(key)}">${e} ${n}</button>`;
   }).join("");
+
   html += `<button class="btn-x" data-reply="${escapeHtml(key)}">responder</button>`;
   if (podeFixar()) html += `<button class="btn-x" data-pin="${escapeHtml(key)}">📌</button>`;
   if (podeEditar(m)) html += `<button class="btn-x" data-edit="${escapeHtml(key)}">editar</button>`;
@@ -471,19 +638,25 @@ function renderReacoes(m, key){
   return html;
 }
 
-function previewTexto(m){
-  if (m?.texto) return String(m.texto).slice(0,80);
+function previewTexto(m) {
+  if (m?.texto) return String(m.texto).slice(0, 80);
   if (m?.imagem) return "[imagem]";
   if (m?.audio) return "[áudio]";
   if (m?.link?.url) return "[link]";
   return "(mensagem)";
 }
 
-function buildMsgHtml(m, key){
+function buildMsgHtml(m, key) {
   let corpo = "";
-  if (m.reply) corpo += `<div class="reply-box"><b>${escapeHtml(m.reply.nome||"?")}</b><br>${escapeHtml(m.reply.texto||"")}</div>`;
-  if (m.texto) corpo += `<div class="text">${destacarMencoes(m.texto)}${m.editado?'<span class="editado">(editado)</span>':""}</div>`;
-  if (m.link?.url) corpo += `<div class="arquivo">🔗 <a href="${escapeHtml(m.link.url)}" target="_blank" rel="noopener">${escapeHtml(m.link.nome||m.link.url)}</a></div>`;
+  if (m.reply) {
+    corpo += `<div class="reply-box"><b>${escapeHtml(m.reply.nome || "?")}</b><br>${escapeHtml(m.reply.texto || "")}</div>`;
+  }
+  if (m.texto) {
+    corpo += `<div class="text">${destacarMencoes(m.texto)}${m.editado ? '<span class="editado">(editado)</span>' : ""}</div>`;
+  }
+  if (m.link?.url) {
+    corpo += `<div class="arquivo">🔗 <a href="${escapeHtml(m.link.url)}" target="_blank" rel="noopener">${escapeHtml(m.link.nome || m.link.url)}</a></div>`;
+  }
   if (m.imagem) corpo += `<img class="preview" src="${m.imagem}" alt="img"/>`;
   if (m.audio) corpo += `<div class="audio-box">🎙️<audio controls src="${m.audio}"></audio></div>`;
   if (!corpo) corpo = `<div class="text" style="color:#7C8AA5">(vazio)</div>`;
@@ -491,68 +664,84 @@ function buildMsgHtml(m, key){
   const reads = m.reads ? Object.keys(m.reads).length : 0;
   const readsHtml = reads ? `<div class="reads">✅ lido por ${reads}</div>` : "";
 
-  const mentionHit = m.texto && norm(m.texto).includes("@"+norm(user?.nome||"xxx"));
-
   return `
     <div class="meta">
-      <b>${escapeHtml(m.nome||"?")} <span style="color:#7C8AA5;font-weight:500">• ${escapeHtml(m.cargo||"")}</span></b>
+      <b>${escapeHtml(m.nome || "?")} <span style="color:#7C8AA5;font-weight:500">• ${escapeHtml(m.cargo || "")}</span></b>
       <span>${formatHora(m.createdAt)}</span>
     </div>
     ${corpo}
     ${readsHtml}
-    <div class="reacoes">${renderReacoes(m,key)}</div>`;
+    <div class="reacoes">${renderReacoes(m, key)}</div>`;
 }
 
-function bindMsgButtons(div, key){
-  div.querySelectorAll("[data-react]").forEach(btn => btn.onclick = () => reagir(key, btn.getAttribute("data-react")));
-  const del = div.querySelector("[data-del]"); if (del) del.onclick = () => apagarMsg(key);
-  const edit = div.querySelector("[data-edit]"); if (edit) edit.onclick = () => abrirEditar(key);
-  const reply = div.querySelector("[data-reply]"); if (reply) reply.onclick = () => setReply(key);
-  const pin = div.querySelector("[data-pin]"); if (pin) pin.onclick = () => fixarMsg(key);
+function bindMsgButtons(div, key) {
+  div.querySelectorAll("[data-react]").forEach(btn => {
+    btn.onclick = () => reagir(key, btn.getAttribute("data-react"));
+  });
+  const del = div.querySelector("[data-del]");
+  if (del) del.onclick = () => apagarMsg(key);
+  const edit = div.querySelector("[data-edit]");
+  if (edit) edit.onclick = () => abrirEditar(key);
+  const reply = div.querySelector("[data-reply]");
+  if (reply) reply.onclick = () => setReply(key);
+  const pin = div.querySelector("[data-pin]");
+  if (pin) pin.onclick = () => fixarMsg(key);
 }
 
-function aplicarBusca(){
+function aplicarBusca() {
   const q = norm(el.buscaCanal.value);
-  msgNodes.forEach((div,key)=>{
+  msgNodes.forEach((div, key) => {
     const m = msgCache.get(key);
-    if (!q) { div.style.display=""; return; }
-    const blob = norm([m?.nome,m?.texto,m?.cargo,m?.reply?.texto].filter(Boolean).join(" "));
+    if (!q) {
+      div.style.display = "";
+      return;
+    }
+    const blob = norm([m?.nome, m?.texto, m?.cargo, m?.reply?.texto].filter(Boolean).join(" "));
     div.style.display = blob.includes(q) ? "" : "none";
   });
 }
 
-function upsertMsg(m, key, isNew){
+function upsertMsg(m, key, isNew) {
   if (!m) return;
   msgCache.set(key, m);
-  const mine = !!(user && m.uid===user.uid);
+  const mine = !!(user && m.uid === user.uid);
   let div = msgNodes.get(key);
+
   if (!div) {
     div = document.createElement("div");
-    div.className = "msg" + (mine?" me":"");
+    div.className = "msg" + (mine ? " me" : "");
     el.messages.appendChild(div);
     msgNodes.set(key, div);
-    if (isNew && !mine && (document.hidden || !document.hasFocus())) {
-      unread++; setTitleBadge(); playMsgSound();
-    }
-  } else div.className = "msg" + (mine?" me":"");
 
-  if (m.texto && user && norm(m.texto).includes("@"+norm(user.nome))) div.classList.add("mention-hit");
+    if (isNew && !mine && (document.hidden || !document.hasFocus())) {
+      unread++;
+      setTitleBadge();
+      playMsgSound();
+    }
+  } else {
+    div.className = "msg" + (mine ? " me" : "");
+  }
+
+  if (m.texto && user && norm(m.texto).includes("@" + norm(user.nome))) {
+    div.classList.add("mention-hit");
+  }
+
   div.innerHTML = buildMsgHtml(m, key);
   bindMsgButtons(div, key);
   aplicarBusca();
   el.messages.scrollTop = el.messages.scrollHeight;
 
-  // marca leitura
   if (user && !mine) marcarLida(key);
 }
 
-function removeMsgNode(key){
+function removeMsgNode(key) {
   const div = msgNodes.get(key);
   if (div) div.remove();
   msgNodes.delete(key);
   msgCache.delete(key);
 }
-function addSys(t){
+
+function addSys(t) {
   const d = document.createElement("div");
   d.className = "sys";
   d.textContent = t;
@@ -560,140 +749,203 @@ function addSys(t){
   el.messages.scrollTop = el.messages.scrollHeight;
 }
 
-async function reagir(msgKey, emoji){
+/* =========================
+   AÇÕES DE MENSAGEM
+========================= */
+async function reagir(msgKey, emoji) {
   if (!user) return;
   const r = ref(db, `${caminhoMsgs()}/${msgKey}/reacoes/${emoji}`);
   const snap = await get(r);
   const val = snap.exists() ? snap.val() : null;
+
   if (typeof val === "number") {
-    const novo = {}; novo[user.uid] = true; await set(r, novo); return;
+    const novo = {};
+    novo[user.uid] = true;
+    await set(r, novo);
+    return;
   }
-  const mapa = (val && typeof val==="object") ? {...val} : {};
-  if (mapa[user.uid]) delete mapa[user.uid]; else mapa[user.uid] = true;
-  if (!Object.keys(mapa).length) await remove(r); else await set(r, mapa);
+
+  const mapa = (val && typeof val === "object") ? { ...val } : {};
+  if (mapa[user.uid]) delete mapa[user.uid];
+  else mapa[user.uid] = true;
+
+  if (!Object.keys(mapa).length) await remove(r);
+  else await set(r, mapa);
 }
-async function apagarMsg(msgKey){
+
+async function apagarMsg(msgKey) {
   if (!user || !confirm("Apagar mensagem?")) return;
   await remove(ref(db, `${caminhoMsgs()}/${msgKey}`));
 }
 
-function setReply(key){
-  const m = msgCache.get(key); if (!m) return;
-  replyTo = { key, nome: m.nome||"?", texto: previewTexto(m) };
+function setReply(key) {
+  const m = msgCache.get(key);
+  if (!m) return;
+  replyTo = { key, nome: m.nome || "?", texto: previewTexto(m) };
   el.replyPreview.innerHTML = `Respondendo a <b>${escapeHtml(replyTo.nome)}</b>: ${escapeHtml(replyTo.texto)}`;
   el.replyBar.classList.add("open");
   el.msgInput.focus();
 }
-function clearReply(){ replyTo=null; el.replyBar.classList.remove("open"); el.replyPreview.textContent=""; }
+
+function clearReply() {
+  replyTo = null;
+  el.replyBar.classList.remove("open");
+  el.replyPreview.textContent = "";
+}
 el.replyCancel.onclick = clearReply;
 
-function abrirEditar(key){
-  const m = msgCache.get(key); if (!m || !podeEditar(m)) return;
-  editKey = key; el.editTexto.value = m.texto||""; el.modalEdit.classList.add("open");
+function abrirEditar(key) {
+  const m = msgCache.get(key);
+  if (!m || !podeEditar(m)) return;
+  editKey = key;
+  el.editTexto.value = m.texto || "";
+  el.modalEdit.classList.add("open");
 }
-el.editCancel.onclick = ()=>{ editKey=null; el.modalEdit.classList.remove("open"); };
-el.editOk.onclick = async ()=>{
+
+el.editCancel.onclick = () => {
+  editKey = null;
+  el.modalEdit.classList.remove("open");
+};
+
+el.editOk.onclick = async () => {
   if (!editKey) return;
   const texto = el.editTexto.value.trim();
   if (!texto) return alert("Vazio.");
-  await update(ref(db, `${caminhoMsgs()}/${editKey}`), { texto, editado:true, editadoEm:Date.now() });
-  editKey=null; el.modalEdit.classList.remove("open");
+  await update(ref(db, `${caminhoMsgs()}/${editKey}`), {
+    texto,
+    editado: true,
+    editadoEm: Date.now()
+  });
+  editKey = null;
+  el.modalEdit.classList.remove("open");
 };
 
-/* ===== FIXAR ===== */
-async function fixarMsg(key){
+/* =========================
+   FIXAR
+========================= */
+async function fixarMsg(key) {
   if (!podeFixar()) return alert("Só Comandante+ fixa mensagem.");
-  const m = msgCache.get(key); if (!m) return;
-  const path = caminhoPin(); if (!path) return alert("DM não tem pin.");
+  const m = msgCache.get(key);
+  if (!m) return;
+  const path = caminhoPin();
+  if (!path) return alert("DM não tem pin.");
   await set(ref(db, path), {
-    key, nome: m.nome, texto: previewTexto(m), by: user.nome, at: Date.now()
+    key,
+    nome: m.nome,
+    texto: previewTexto(m),
+    by: user.nome,
+    at: Date.now()
   });
 }
-function listenPin(){
+
+function listenPin() {
   const path = caminhoPin();
-  if (!path) { el.pinBar.classList.remove("open"); return; }
+  if (!path) {
+    el.pinBar.classList.remove("open");
+    return;
+  }
   const u = onValue(ref(db, path), snap => {
     pinData = snap.val();
     if (pinData && pinData.texto) {
-      el.pinText.textContent = `📌 ${pinData.nome||""}: ${pinData.texto}`;
+      el.pinText.textContent = `📌 ${pinData.nome || ""}: ${pinData.texto}`;
       el.pinBar.classList.add("open");
-    } else el.pinBar.classList.remove("open");
+    } else {
+      el.pinBar.classList.remove("open");
+    }
   });
   unsubs.push(u);
 }
-el.pinClear.onclick = async ()=>{
+
+el.pinClear.onclick = async () => {
   if (!podeFixar()) return alert("Sem permissão.");
-  const path = caminhoPin(); if (path) await remove(ref(db, path));
+  const path = caminhoPin();
+  if (path) await remove(ref(db, path));
 };
 
-/* ===== LIDO ===== */
-async function marcarLida(msgKey){
+/* =========================
+   LIDO / NOTIF / MENÇÃO
+========================= */
+async function marcarLida(msgKey) {
   try {
     await set(ref(db, `${caminhoMsgs()}/${msgKey}/reads/${user.uid}`), Date.now());
     await set(ref(db, caminhoRead()), { at: Date.now(), lastMsg: msgKey });
   } catch {}
 }
 
-/* ===== NOTIFICAÇÕES ===== */
-async function pushNotif(uid, data){
+async function pushNotif(uid, data) {
   if (!uid) return;
   await push(ref(db, `smn/notificacoes/${uid}`), {
-    ...data, at: Date.now(), lida: false
+    ...data,
+    at: Date.now(),
+    lida: false
   });
 }
-function listenNotifs(){
+
+function listenNotifs() {
   onValue(ref(db, `smn/notificacoes/${user.uid}`), snap => {
-    const arr = Object.entries(snap.val()||{}).map(([id,v])=>({id,...v}))
-      .sort((a,b)=>(b.at||0)-(a.at||0));
-    const nLidas = arr.filter(x=>!x.lida).length;
+    const arr = Object.entries(snap.val() || {})
+      .map(([id, v]) => ({ id, ...v }))
+      .sort((a, b) => (b.at || 0) - (a.at || 0));
+
+    const nLidas = arr.filter(x => !x.lida).length;
     el.notifBadge.style.display = nLidas ? "flex" : "none";
     el.notifBadge.textContent = String(nLidas);
-    el.notifList.innerHTML = arr.slice(0,40).map(n=>`
+
+    el.notifList.innerHTML = arr.slice(0, 40).map(n => `
       <div class="notif-item">
-        <b>${escapeHtml(n.tipo||"aviso")}</b><br>
-        ${escapeHtml(n.texto||"")}<br>
-        <small style="color:#64748B">${formatHora(n.at)} ${n.lida?"":"• nova"}</small>
-      </div>`).join("") || `<p style="color:#94A3B8">Nenhuma notificação</p>`;
+        <b>${escapeHtml(n.tipo || "aviso")}</b><br>
+        ${escapeHtml(n.texto || "")}<br>
+        <small style="color:#64748B">${formatHora(n.at)} ${n.lida ? "" : "• nova"}</small>
+      </div>
+    `).join("") || `<p style="color:#94A3B8">Nenhuma notificação</p>`;
   });
 }
-el.btnNotif.onclick = async ()=>{
+
+el.btnNotif.onclick = async () => {
   el.modalNotif.classList.add("open");
-  // marca todas lidas
   const snap = await get(ref(db, `smn/notificacoes/${user.uid}`));
-  const val = snap.val()||{};
+  const val = snap.val() || {};
   for (const id of Object.keys(val)) {
-    if (!val[id].lida) await update(ref(db, `smn/notificacoes/${user.uid}/${id}`), { lida:true });
+    if (!val[id].lida) {
+      await update(ref(db, `smn/notificacoes/${user.uid}/${id}`), { lida: true });
+    }
   }
 };
-el.notifClose.onclick = ()=> el.modalNotif.classList.remove("open");
-el.notifClear.onclick = async ()=>{
+
+el.notifClose.onclick = () => el.modalNotif.classList.remove("open");
+
+el.notifClear.onclick = async () => {
   await remove(ref(db, `smn/notificacoes/${user.uid}`));
 };
 
-/* ===== MENÇÕES ===== */
-async function processarMencoes(texto, origem){
+async function processarMencoes(texto, origem) {
   const nomes = extrairMencoes(texto);
   for (const nome of nomes) {
-    const key = Object.keys(MEMBROS).find(k => norm(k)===norm(nome));
-    if (!key) continue;
-    const uid = uidFromName(key);
-    if (uid === user.uid) continue;
-    await pushNotif(uid, {
+    const reg = await buscarUsuario(nome);
+    if (!reg) continue;
+    if (reg.id === user.uid) continue;
+    await pushNotif(reg.id, {
       tipo: "menção",
-      texto: `${user.nome} mencionou você em ${origem}: "${texto.slice(0,80)}"`,
+      texto: `${user.nome} mencionou você em ${origem}: "${texto.slice(0, 80)}"`,
       de: user.nome
     });
   }
 }
 
-function clearListeners(){
-  unsubs.forEach(u => { try{u();}catch{} });
+/* =========================
+   LISTENERS / NAVEGAÇÃO
+========================= */
+function clearListeners() {
+  unsubs.forEach(u => {
+    try { u(); } catch {}
+  });
   unsubs = [];
 }
 
-function listenMsgs(path){
+function listenMsgs(path) {
   clearListeners();
-  msgNodes.clear(); msgCache.clear();
+  msgNodes.clear();
+  msgCache.clear();
   el.messages.innerHTML = "";
   el.typingIndicator.innerHTML = "";
   clearReply();
@@ -707,140 +959,218 @@ function listenMsgs(path){
   listenPin();
 }
 
-function entrarCanal(canal){
-  const cfg = CANAIS.find(c=>c.id===canal);
+function entrarCanal(canal) {
+  const cfg = CANAIS.find(c => c.id === canal);
   if (cfg && !podeCanal(cfg)) return alert("Sem permissão.");
-  modo = "canal"; canalAtual = canal; alvoDM=null; grupoAtual=null;
-  channelUnread[canal]=0; renderCanais();
-  el.canalTitulo.textContent = "# "+canal;
-  el.modoLabel.textContent = "Canal • nível mín. "+(cfg?.min||0);
-  addSysReady(`Conectado em #${canal}`);
-  listenMsgs(`smn/canais/${canal}/msgs`);
-}
-function addSysReady(t){ /* placeholder before listen clears */ }
 
-function setupTyping(){
+  modo = "canal";
+  canalAtual = canal;
+  alvoDM = null;
+  grupoAtual = null;
+  channelUnread[canal] = 0;
+  renderCanais();
+
+  el.canalTitulo.textContent = "# " + canal;
+  el.modoLabel.textContent = "Canal • nível mín. " + (cfg?.min || 0);
+  listenMsgs(`smn/canais/${canal}/msgs`);
+  setTimeout(() => addSys(`Conectado em #${canal}`), 50);
+}
+
+function setupTyping() {
   const base = caminhoTyping();
   const typingRef = ref(db, `${base}/${user.uid}`);
-  el.msgInput.oninput = ()=>{
-    set(typingRef, { nome:user.nome, at:Date.now() });
+
+  el.msgInput.oninput = () => {
+    set(typingRef, { nome: user.nome, at: Date.now() });
     clearTimeout(typingTimeout);
-    typingTimeout = setTimeout(()=>remove(typingRef), 1800);
+    typingTimeout = setTimeout(() => remove(typingRef), 1800);
   };
-  unsubs.push(onValue(ref(db, base), snap=>{
-    const outros = Object.values(snap.val()||{}).filter(p=>p && p.nome!==user.nome);
-    if (!outros.length){ el.typingIndicator.innerHTML=""; return; }
-    el.typingIndicator.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>
-      <span>${escapeHtml(outros.map(o=>o.nome).slice(0,3).join(", "))} ${outros.length>1?"estão":"está"} digitando...</span>`;
+
+  unsubs.push(onValue(ref(db, base), snap => {
+    const outros = Object.values(snap.val() || {}).filter(p => p && p.nome !== user.nome);
+    if (!outros.length) {
+      el.typingIndicator.innerHTML = "";
+      return;
+    }
+    el.typingIndicator.innerHTML = `
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+      <span>${escapeHtml(outros.map(o => o.nome).slice(0, 3).join(", "))} ${outros.length > 1 ? "estão" : "está"} digitando...</span>`;
   }));
 }
 
-function setupPresence(){
+function setupPresence() {
   const myRef = ref(db, `smn/online/${user.uid}`);
-  set(myRef, { nome:user.nome, cargo:user.cargo, at:Date.now() });
+  set(myRef, { nome: user.nome, cargo: user.cargo, at: Date.now() });
   onDisconnect(myRef).remove();
-  onValue(ref(db, "smn/online"), snap=>{
-    const arr = Object.values(snap.val()||{}).sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));
-    el.onlineList.innerHTML = arr.length ? arr.map(p=>`
-      <div class="member" data-user="${escapeHtml(p.nome)}">🟢 ${escapeHtml(p.nome)}
-      <span style="color:#7C8AA5"> • ${escapeHtml(p.cargo||"")}</span></div>`).join("")
+
+  onValue(ref(db, "smn/online"), snap => {
+    const arr = Object.values(snap.val() || {})
+      .sort((a, b) => (a.nome || "").localeCompare(b.nome || ""));
+
+    el.onlineList.innerHTML = arr.length
+      ? arr.map(p => `
+        <div class="member" data-user="${escapeHtml(p.nome)}">
+          🟢 ${escapeHtml(p.nome)}
+          <span style="color:#7C8AA5"> • ${escapeHtml(p.cargo || "")}</span>
+        </div>`).join("")
       : `<p style="color:#7C8AA5;font-size:13px">Ninguém online</p>`;
-    el.onlineList.querySelectorAll(".member").forEach(m => m.onclick = ()=> abrirDM(m.dataset.user));
+
+    el.onlineList.querySelectorAll(".member").forEach(m => {
+      m.onclick = () => abrirDM(m.dataset.user);
+    });
   });
 }
 
-function carregarConversas(){
-  onValue(ref(db, `smn/conversas/${user.uid}`), snap=>{
-    const arr = Object.values(snap.val()||{}).sort((a,b)=>(b.ultimaMensagem||0)-(a.ultimaMensagem||0));
-    el.dmList.innerHTML = arr.length ? arr.map(c=>`
-      <div class="member ${modo==='dm'&&norm(alvoDM)===norm(c.nome)?'active':''}" data-dm="${escapeHtml(c.nome)}">💬 ${escapeHtml(c.nome)}</div>`
-    ).join("") : `<p style="color:#7C8AA5;font-size:13px">Nenhuma conversa</p>`;
-    el.dmList.querySelectorAll("[data-dm]").forEach(i => i.onclick = ()=> abrirDM(i.dataset.dm));
+function carregarConversas() {
+  onValue(ref(db, `smn/conversas/${user.uid}`), snap => {
+    const arr = Object.values(snap.val() || {})
+      .sort((a, b) => (b.ultimaMensagem || 0) - (a.ultimaMensagem || 0));
+
+    el.dmList.innerHTML = arr.length
+      ? arr.map(c => `
+        <div class="member ${modo === "dm" && norm(alvoDM) === norm(c.nome) ? "active" : ""}" data-dm="${escapeHtml(c.nome)}">
+          💬 ${escapeHtml(c.nome)}
+        </div>`).join("")
+      : `<p style="color:#7C8AA5;font-size:13px">Nenhuma conversa</p>`;
+
+    el.dmList.querySelectorAll("[data-dm]").forEach(i => {
+      i.onclick = () => abrirDM(i.dataset.dm);
+    });
   });
 }
 
-async function salvarConversaDM(nomeDestino){
+async function salvarConversaDM(nomeDestino) {
   const agora = Date.now();
-  await set(ref(db, `smn/conversas/${user.uid}/${norm(nomeDestino)}`), { nome:nomeDestino, ultimaMensagem:agora });
-  await set(ref(db, `smn/conversas/${uidFromName(nomeDestino)}/${norm(user.nome)}`), { nome:user.nome, ultimaMensagem:agora });
+  await set(ref(db, `smn/conversas/${user.uid}/${norm(nomeDestino)}`), {
+    nome: nomeDestino,
+    ultimaMensagem: agora
+  });
+  await set(ref(db, `smn/conversas/${uidFromName(nomeDestino)}/${norm(user.nome)}`), {
+    nome: user.nome,
+    ultimaMensagem: agora
+  });
 }
 
-async function abrirDM(nome){
-  if (!user || !nome || norm(nome)===norm(user.nome)) return;
-  modo="dm"; alvoDM=nome; grupoAtual=null; canalAtual="";
+async function abrirDM(nome) {
+  if (!user || !nome || norm(nome) === norm(user.nome)) return;
+
+  modo = "dm";
+  alvoDM = nome;
+  grupoAtual = null;
+  canalAtual = "";
   renderCanais();
-  el.canalTitulo.textContent = "💬 "+nome;
+
+  el.canalTitulo.textContent = "💬 " + nome;
   el.modoLabel.textContent = "Mensagem privada";
   await salvarConversaDM(nome);
-  el.messages.innerHTML=""; addSys(`Conversa privada com ${nome}`);
-  listenMsgs(`smn/dm/${[norm(user.nome),norm(nome)].sort().join("_")}`);
+
+  const path = `smn/dm/${[norm(user.nome), norm(nome)].sort().join("_")}`;
+  listenMsgs(path);
+  setTimeout(() => addSys(`Conversa privada com ${nome}`), 50);
   carregarConversas();
 }
 
-/* ===== GRUPOS ===== */
-function carregarGrupos(){
-  onValue(ref(db, "smn/grupos"), snap=>{
-    const all = snap.val()||{};
-    const meus = Object.entries(all).filter(([,g]) => g?.membros && g.membros[user.uid]);
-    el.grupoList.innerHTML = meus.length ? meus.map(([id,g])=>`
-      <button class="grupo-item ${grupoAtual===id?'active':''}" data-g="${id}">
-        <span>👥 ${escapeHtml(g.nome||id)}</span>
-      </button>`).join("") : `<p style="color:#7C8AA5;font-size:12px">Nenhum grupo</p>`;
-    el.grupoList.querySelectorAll("[data-g]").forEach(b => b.onclick = ()=> entrarGrupo(b.dataset.g, all[b.dataset.g]));
+/* =========================
+   GRUPOS
+========================= */
+function carregarGrupos() {
+  onValue(ref(db, "smn/grupos"), snap => {
+    const all = snap.val() || {};
+    const meus = Object.entries(all).filter(([, g]) => g?.membros && g.membros[user.uid]);
+
+    el.grupoList.innerHTML = meus.length
+      ? meus.map(([id, g]) => `
+        <button class="grupo-item ${grupoAtual === id ? "active" : ""}" data-g="${id}">
+          <span>👥 ${escapeHtml(g.nome || id)}</span>
+        </button>`).join("")
+      : `<p style="color:#7C8AA5;font-size:12px">Nenhum grupo</p>`;
+
+    el.grupoList.querySelectorAll("[data-g]").forEach(b => {
+      b.onclick = () => entrarGrupo(b.dataset.g, all[b.dataset.g]);
+    });
   });
 }
-async function entrarGrupo(id, g){
+
+async function entrarGrupo(id, g) {
   if (!g?.membros?.[user.uid]) return alert("Você não está neste grupo.");
-  modo="grupo"; grupoAtual=id; alvoDM=null; canalAtual="";
+
+  modo = "grupo";
+  grupoAtual = id;
+  alvoDM = null;
+  canalAtual = "";
   renderCanais();
-  el.canalTitulo.textContent = "👥 "+(g.nome||id);
+
+  el.canalTitulo.textContent = "👥 " + (g.nome || id);
   el.modoLabel.textContent = "Grupo privado";
-  el.messages.innerHTML=""; addSys(`Grupo: ${g.nome||id}`);
   listenMsgs(`smn/grupos/${id}/msgs`);
+  setTimeout(() => addSys(`Grupo: ${g.nome || id}`), 50);
 }
-el.btnGrupo.onclick = ()=>{
+
+el.btnGrupo.onclick = async () => {
   if (!user) return;
-  el.grupoMembros.innerHTML = Object.keys(MEMBROS)
-    .filter(k => uidFromName(k)!==user.uid)
-    .map(k => `<option value="${escapeHtml(k)}">${k.replace(/\b\w/g,c=>c.toUpperCase())}</option>`).join("");
+  el.grupoMembros.innerHTML = await opcoesMembrosParaGrupo();
   el.modalGrupo.classList.add("open");
 };
-el.grupoCancel.onclick = ()=> el.modalGrupo.classList.remove("open");
-el.grupoOk.onclick = async ()=>{
+
+el.grupoCancel.onclick = () => el.modalGrupo.classList.remove("open");
+
+el.grupoOk.onclick = async () => {
   const nome = el.grupoNome.value.trim();
   if (!nome) return alert("Nome do grupo?");
-  const selected = [...el.grupoMembros.selectedOptions].map(o=>o.value);
+
+  const selected = [...el.grupoMembros.selectedOptions].map(o => o.value);
   const membros = {};
-  membros[user.uid] = { nome:user.nome, cargo:user.cargo };
-  selected.forEach(n => {
-    membros[uidFromName(n)] = { nome: n.replace(/\b\w/g,c=>c.toUpperCase()), cargo: MEMBROS[norm(n)]?.cargo || MEMBROS[n]?.cargo || "Membro" };
-  });
+  membros[user.uid] = { nome: user.nome, cargo: user.cargo };
+
+  for (const n of selected) {
+    const reg = await buscarUsuario(n);
+    membros[uidFromName(n)] = {
+      nome: reg?.nome || n,
+      cargo: reg?.cargo || "Membro"
+    };
+  }
+
   const id = push(ref(db, "smn/grupos")).key;
   await set(ref(db, `smn/grupos/${id}`), {
-    nome, dono: user.uid, membros, criado: Date.now()
+    nome,
+    dono: user.uid,
+    membros,
+    criado: Date.now()
   });
+
   for (const uid of Object.keys(membros)) {
-    if (uid!==user.uid) await pushNotif(uid, { tipo:"grupo", texto:`${user.nome} adicionou você ao grupo "${nome}"` });
+    if (uid !== user.uid) {
+      await pushNotif(uid, {
+        tipo: "grupo",
+        texto: `${user.nome} adicionou você ao grupo "${nome}"`
+      });
+    }
   }
+
   el.modalGrupo.classList.remove("open");
-  el.grupoNome.value="";
+  el.grupoNome.value = "";
   entrarGrupo(id, { nome, membros });
 };
 
-/* ===== STATS ===== */
-el.btnStats.onclick = async ()=>{
+/* =========================
+   STATS
+========================= */
+el.btnStats.onclick = async () => {
   if (!podeStats()) return alert("Estatísticas a partir de Capitão.");
   el.modalStats.classList.add("open");
   el.statsBody.textContent = "Carregando...";
+
   try {
     const [onlineSnap, notifSnap] = await Promise.all([
       get(ref(db, "smn/online")),
       get(ref(db, `smn/notificacoes/${user.uid}`))
     ]);
-    const online = Object.keys(onlineSnap.val()||{}).length;
-    const notifs = Object.keys(notifSnap.val()||{}).length;
+
+    const online = Object.keys(onlineSnap.val() || {}).length;
+    const notifs = Object.keys(notifSnap.val() || {}).length;
     const msgsNaTela = msgCache.size;
-    const meus = [...msgCache.values()].filter(m=>m.uid===user.uid).length;
+    const meus = [...msgCache.values()].filter(m => m.uid === user.uid).length;
+
     el.statsBody.innerHTML = `
       <div class="stat-grid">
         <div class="stat-card"><div>Online agora</div><div class="v">${online}</div></div>
@@ -850,35 +1180,63 @@ el.btnStats.onclick = async ()=>{
         <div class="stat-card"><div>Seu nível</div><div class="v">${nivelUser()}</div></div>
         <div class="stat-card"><div>Cargo</div><div class="v" style="font-size:14px">${escapeHtml(user.cargo)}</div></div>
       </div>
-      <p style="color:#94A3B8;font-size:12px;margin-top:10px">Permissões: fixar ${podeFixar()?"sim":"não"} · pilares ${user.pilar?"sim":"não"}</p>`;
-  } catch(e){
-    el.statsBody.textContent = "Erro: "+e.message;
+      <p style="color:#94A3B8;font-size:12px;margin-top:10px">
+        Permissões: fixar ${podeFixar() ? "sim" : "não"} · pilares ${user.pilar ? "sim" : "não"}
+      </p>`;
+  } catch (e) {
+    el.statsBody.textContent = "Erro: " + e.message;
   }
 };
-el.statsClose.onclick = ()=> el.modalStats.classList.remove("open");
 
-async function pushMsg(extra={}){
+el.statsClose.onclick = () => el.modalStats.classList.remove("open");
+
+/* =========================
+   ENVIAR MENSAGEM
+========================= */
+async function pushMsg(extra = {}) {
   if (!user) return;
-  if (modo==="canal") {
-    const cfg = CANAIS.find(c=>c.id===canalAtual);
+
+  if (modo === "canal") {
+    const cfg = CANAIS.find(c => c.id === canalAtual);
     if (cfg && !podeCanal(cfg)) return alert("Sem permissão.");
   }
+
   const texto = extra.texto || "";
   const payload = {
-    uid: user.uid, nome: user.nome, cargo: user.cargo,
-    texto, link: extra.link||null, imagem: extra.imagem||null, audio: extra.audio||null,
-    createdAt: Date.now(), reacoes: {}, reads: {}
+    uid: user.uid,
+    nome: user.nome,
+    cargo: user.cargo,
+    texto,
+    link: extra.link || null,
+    imagem: extra.imagem || null,
+    audio: extra.audio || null,
+    createdAt: Date.now(),
+    reacoes: {},
+    reads: {}
   };
-  if (replyTo) payload.reply = { key:replyTo.key, nome:replyTo.nome, texto:replyTo.texto };
+
+  if (replyTo) {
+    payload.reply = {
+      key: replyTo.key,
+      nome: replyTo.nome,
+      texto: replyTo.texto
+    };
+  }
+
   await push(ref(db, caminhoMsgs()), payload);
 
-  const origem = modo==="dm" ? `DM com você` : modo==="grupo" ? `grupo` : `#${canalAtual}`;
+  const origem = modo === "dm"
+    ? "DM com você"
+    : modo === "grupo"
+      ? "grupo"
+      : `#${canalAtual}`;
+
   if (texto) await processarMencoes(texto, origem);
-  if (modo==="dm" && alvoDM) await salvarConversaDM(alvoDM);
+  if (modo === "dm" && alvoDM) await salvarConversaDM(alvoDM);
   clearReply();
 }
 
-async function sendMsg(){
+async function sendMsg() {
   const texto = el.msgInput.value.trim();
   if (!texto) return;
   el.msgInput.value = "";
@@ -886,114 +1244,194 @@ async function sendMsg(){
   await pushMsg({ texto });
 }
 
-el.btnLink.onclick = ()=>{ if(user) el.modalLink.classList.add("open"); };
-el.linkCancel.onclick = ()=> el.modalLink.classList.remove("open");
-el.linkOk.onclick = async ()=>{
+/* =========================
+   LINK / IMG / ÁUDIO
+========================= */
+el.btnLink.onclick = () => {
+  if (user) el.modalLink.classList.add("open");
+};
+
+el.linkCancel.onclick = () => el.modalLink.classList.remove("open");
+
+el.linkOk.onclick = async () => {
   const url = el.linkUrl.value.trim();
   if (!/^https?:\/\//i.test(url)) return alert("Link inválido.");
-  await pushMsg({ texto: el.msgInput.value.trim(), link:{ url, nome: el.linkNome.value.trim()||url }});
-  el.msgInput.value=""; el.linkUrl.value=""; el.linkNome.value=""; el.modalLink.classList.remove("open");
+  await pushMsg({
+    texto: el.msgInput.value.trim(),
+    link: { url, nome: el.linkNome.value.trim() || url }
+  });
+  el.msgInput.value = "";
+  el.linkUrl.value = "";
+  el.linkNome.value = "";
+  el.modalLink.classList.remove("open");
 };
-el.btnImg.onclick = ()=>{ if(user) el.imgInput.click(); };
-el.imgInput.onchange = ()=>{
-  const file = el.imgInput.files?.[0]; if (!file) return;
+
+el.btnImg.onclick = () => {
+  if (user) el.imgInput.click();
+};
+
+el.imgInput.onchange = () => {
+  const file = el.imgInput.files?.[0];
+  if (!file) return;
   if (!file.type.startsWith("image/")) return alert("Só imagem.");
+
   const reader = new FileReader();
-  reader.onload = ()=>{
+  reader.onload = () => {
     const img = new Image();
-    img.onload = async ()=>{
-      const scale = Math.min(1, 800/Math.max(img.width,img.height));
+    img.onload = async () => {
+      const scale = Math.min(1, 800 / Math.max(img.width, img.height));
       const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width*scale);
-      canvas.height = Math.round(img.height*scale);
-      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-      let quality=.72, data=canvas.toDataURL("image/jpeg",quality);
-      while (data.length > MAX_IMG_KB*1024*1.37 && quality>0.4){ quality-=0.08; data=canvas.toDataURL("image/jpeg",quality); }
-      if (data.length > MAX_IMG_KB*1024*1.4) return alert("Imagem grande demais.");
-      await pushMsg({ texto: el.msgInput.value.trim(), imagem:data });
-      el.msgInput.value="";
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      let quality = 0.72;
+      let data = canvas.toDataURL("image/jpeg", quality);
+      while (data.length > MAX_IMG_KB * 1024 * 1.37 && quality > 0.4) {
+        quality -= 0.08;
+        data = canvas.toDataURL("image/jpeg", quality);
+      }
+      if (data.length > MAX_IMG_KB * 1024 * 1.4) {
+        return alert("Imagem grande demais.");
+      }
+
+      await pushMsg({ texto: el.msgInput.value.trim(), imagem: data });
+      el.msgInput.value = "";
     };
     img.src = reader.result;
   };
-  reader.readAsDataURL(file); el.imgInput.value="";
+  reader.readAsDataURL(file);
+  el.imgInput.value = "";
 };
 
-async function toggleAudio(){
+async function toggleAudio() {
   if (!user) return;
   if (!gravando) {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      audioChunks=[]; mediaRecorder=new MediaRecorder(stream);
-      mediaRecorder.ondataavailable = e=>{ if(e.data.size) audioChunks.push(e.data); };
-      mediaRecorder.onstop = async ()=>{
-        stream.getTracks().forEach(t=>t.stop());
-        const blob = new Blob(audioChunks,{type:"audio/webm"});
-        if (blob.size>900000) return alert("Áudio grande.");
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size) audioChunks.push(e.data);
+      };
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: "audio/webm" });
+        if (blob.size > 900000) return alert("Áudio grande.");
         const reader = new FileReader();
-        reader.onloadend = async ()=> pushMsg({ texto:"", audio:reader.result });
+        reader.onloadend = async () => pushMsg({ texto: "", audio: reader.result });
         reader.readAsDataURL(blob);
       };
-      mediaRecorder.start(); gravando=true;
-      el.btnAudio.classList.add("rec-on"); el.btnAudio.textContent="⏹️";
-      setTimeout(()=>{ if(gravando) stopAudio(); }, MAX_AUDIO_SEC*1000);
-    } catch { alert("Microfone bloqueado."); }
-  } else stopAudio();
+      mediaRecorder.start();
+      gravando = true;
+      el.btnAudio.classList.add("rec-on");
+      el.btnAudio.textContent = "⏹️";
+      setTimeout(() => {
+        if (gravando) stopAudio();
+      }, MAX_AUDIO_SEC * 1000);
+    } catch {
+      alert("Microfone bloqueado.");
+    }
+  } else {
+    stopAudio();
+  }
 }
-function stopAudio(){
-  if (mediaRecorder && gravando){ mediaRecorder.stop(); gravando=false; el.btnAudio.classList.remove("rec-on"); el.btnAudio.textContent="🎙️"; }
+
+function stopAudio() {
+  if (mediaRecorder && gravando) {
+    mediaRecorder.stop();
+    gravando = false;
+    el.btnAudio.classList.remove("rec-on");
+    el.btnAudio.textContent = "🎙️";
+  }
 }
 el.btnAudio.onclick = toggleAudio;
 
-function login(){
+/* =========================
+   LOGIN
+========================= */
+async function login() {
   const nomeDigitado = el.nome.value.trim();
   const senha = el.senha.value;
   el.loginErro.textContent = "";
-  const key = norm(nomeDigitado);
-  if (EXPULSOS.has(key)) { el.loginErro.textContent="Acesso negado."; return; }
-  let conta = MEMBROS[key];
-  if (!conta) {
-    const found = Object.entries(MEMBROS).find(([k])=>norm(k)===key);
-    if (found) conta = found[1];
-  }
-  if (!conta) { el.loginErro.textContent="Membro não encontrado."; return; }
-  if (senha !== conta.senha) { el.loginErro.textContent="Senha incorreta."; return; }
+  el.btnLogin.disabled = true;
 
-  user = {
-    uid: uidFromName(nomeDigitado),
-    nome: nomeDigitado.replace(/\b\w/g,c=>c.toUpperCase()),
-    cargo: conta.cargo,
-    pilar: !!conta.pilar,
-    nivel: conta.nivel ?? 0
-  };
-  localStorage.setItem("smn_user", JSON.stringify({ nome:user.nome }));
-  el.login.style.display="none";
-  el.msgInput.disabled=false; el.btnSend.disabled=false;
-  el.sideName.textContent=user.nome;
-  el.sideCargo.textContent="Cargo: "+user.cargo+" · nível "+user.nivel;
-  el.who.textContent=user.nome+" • "+user.cargo;
-  setOnlineUI(true);
-  renderCanais();
-  setupPresence();
-  carregarConversas();
-  carregarGrupos();
-  listenNotifs();
-  entrarCanal("geral");
-  // fix addSys after listen
-  setTimeout(()=>addSys(`Bem-vindo, ${user.nome}`), 300);
-  el.msgInput.focus();
+  try {
+    if (!nomeDigitado || !senha) {
+      el.loginErro.textContent = "Preencha nome e senha.";
+      return;
+    }
+
+    const keyExp = uidFromName(nomeDigitado);
+    if (EXPULSOS.has(keyExp) || EXPULSOS.has(norm(nomeDigitado))) {
+      el.loginErro.textContent = "Acesso negado. Membro removido da Nova Nexus.";
+      return;
+    }
+
+    const reg = await buscarUsuario(nomeDigitado);
+    if (!reg) {
+      el.loginErro.textContent = "Membro não encontrado.";
+      return;
+    }
+
+    if (!senhaBate(senha, reg)) {
+      el.loginErro.textContent = "Senha incorreta.";
+      return;
+    }
+
+    user = montarUser(reg);
+
+    localStorage.setItem("smn_user", JSON.stringify({ nome: user.nome }));
+    el.login.style.display = "none";
+    el.msgInput.disabled = false;
+    el.btnSend.disabled = false;
+    el.sideName.textContent = user.nome;
+    el.sideCargo.textContent = "Cargo: " + user.cargo + " · nível " + user.nivel;
+    el.who.textContent = user.nome + " • " + user.cargo;
+    setOnlineUI(true);
+
+    renderCanais();
+    setupPresence();
+    carregarConversas();
+    carregarGrupos();
+    listenNotifs();
+    entrarCanal("geral");
+    setTimeout(() => addSys(`Bem-vindo, ${user.nome}`), 300);
+    el.msgInput.focus();
+  } catch (err) {
+    console.error(err);
+    el.loginErro.textContent = "Erro de conexão com o Firebase.";
+  } finally {
+    el.btnLogin.disabled = false;
+  }
 }
 
+/* =========================
+   BOOT
+========================= */
 el.btnLogin.onclick = login;
-el.senha.addEventListener("keydown", e=>{ if(e.key==="Enter") login(); });
-el.nome.addEventListener("keydown", e=>{ if(e.key==="Enter") login(); });
+el.senha.addEventListener("keydown", e => {
+  if (e.key === "Enter") login();
+});
+el.nome.addEventListener("keydown", e => {
+  if (e.key === "Enter") login();
+});
 el.btnSend.onclick = sendMsg;
-el.msgInput.addEventListener("keydown", e=>{ if(e.key==="Enter") sendMsg(); });
+el.msgInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") sendMsg();
+});
 el.buscaCanal.addEventListener("input", aplicarBusca);
 
 try {
-  const saved = JSON.parse(localStorage.getItem("smn_user")||"null");
+  const saved = JSON.parse(localStorage.getItem("smn_user") || "null");
   if (saved?.nome) el.nome.value = saved.nome;
 } catch {}
+
+carregarListaMembrosLogin();
+
+// expõe criarUsuario no console para Pilares (admin manual)
+window.criarUsuario = criarUsuario;
+window.buscarUsuario = buscarUsuario;
 </script>
 </body>
 </html>
