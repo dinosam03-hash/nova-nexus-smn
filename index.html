@@ -30,9 +30,10 @@
     .channel:hover,.member:hover{background:#1E293B}
     .channel.active,.member.active{background:#0E4A5A;color:var(--cyan);border:1px solid #155E75}
     .chat-wrap{display:flex;flex-direction:column;min-height:0;background:#070B16}
-    .chat-top{padding:12px 16px;background:var(--panel2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .chat-top{padding:12px 16px;background:var(--panel2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
     .chat-top h3{font-size:15px}
     .chat-top span{color:var(--muted);font-size:12px}
+    #buscaCanal{height:34px;border-radius:10px;border:1px solid var(--line);background:#0F172A;color:var(--text);padding:0 10px;font-size:13px;min-width:160px}
     #messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
     .msg{max-width:min(720px,92%);background:#0F172A;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
     .msg.me{align-self:flex-end;background:#0B3A4A;border-color:#155E75}
@@ -47,12 +48,31 @@
     }
     .msg .arquivo a{color:#67E8F9;text-decoration:none;word-break:break-all}
     .msg audio{width:min(260px,100%);margin-top:6px}
+    .reply-box{
+      margin-bottom:8px;padding:8px 10px;border-left:3px solid var(--cyan);
+      background:#152033;border-radius:0 10px 10px 0;font-size:12px;color:#94A3B8
+    }
+    .reply-box b{color:var(--cyan)}
+    .editado{font-size:11px;color:#64748B;margin-left:6px}
     .reacoes{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
     .reacoes button{background:#152033;border:1px solid #1E293B;color:#E5E7EB;border-radius:10px;padding:4px 8px;cursor:pointer;font-size:12px}
     .reacoes button:hover{background:#1E293B}
-    .btn-del{margin-left:auto;background:transparent;border:1px solid #7F1D1D;color:#FCA5A5;border-radius:10px;padding:4px 8px;cursor:pointer;font-size:11px}
+    .reacoes button.ativo{outline:1px solid #22D3EE;background:#0E4A5A}
+    .btn-del,.btn-edit,.btn-reply{
+      background:transparent;border:1px solid #334155;color:#94A3B8;
+      border-radius:10px;padding:4px 8px;cursor:pointer;font-size:11px
+    }
+    .btn-del{border-color:#7F1D1D;color:#FCA5A5}
     .btn-del:hover{background:#7F1D1D;color:#fff}
-    .composer{display:flex;gap:8px;padding:14px;background:var(--panel);border-top:1px solid var(--line);align-items:center}
+    .btn-edit:hover,.btn-reply:hover{background:#1E293B;color:#E5E7EB}
+    .composer{display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--panel);border-top:1px solid var(--line)}
+    .reply-bar{
+      display:none;align-items:center;justify-content:space-between;gap:10px;
+      background:#0F172A;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;color:#94A3B8
+    }
+    .reply-bar.open{display:flex}
+    .reply-bar button{background:transparent;border:none;color:#FCA5A5;cursor:pointer;font-size:14px}
+    .composer-row{display:flex;gap:8px;align-items:center}
     .composer input[type="text"]{
       flex:1;height:48px;border-radius:14px;border:1px solid var(--line);
       background:#0F172A;color:var(--text);padding:0 14px;font-size:14px;outline:none
@@ -84,7 +104,8 @@
     .modal.open{display:flex}
     .modal-card{width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
     .modal-card h3{color:var(--cyan);margin-bottom:10px}
-    .modal-card input{width:100%;height:42px;border-radius:10px;border:1px solid var(--line);background:#0F172A;color:var(--text);padding:0 12px;margin:8px 0}
+    .modal-card input,.modal-card textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:#0F172A;color:var(--text);padding:10px 12px;margin:8px 0;font-family:inherit}
+    .modal-card textarea{min-height:100px;resize:vertical}
     .modal-card .row{display:flex;gap:8px;margin-top:12px}
     .modal-card .row button{flex:1;height:42px;border:none;border-radius:10px;cursor:pointer;font-weight:700}
     .modal-card .ok{background:var(--cyan2);color:#042F2E}
@@ -115,7 +136,7 @@
         <button class="channel active" data-canal="geral"># geral</button>
         <button class="channel" data-canal="comandantes"># comandantes</button>
         <button class="channel" data-canal="alertas"># alertas</button>
-        <button class="channel"data-canal="sistema"># sistema </button>
+        <button class="channel" data-canal="sistema"># sistema</button>
         <button class="channel" data-canal="justica"># justiça</button>
         <button class="channel" data-canal="pilares"># pilares</button>
         <h2>ONLINE</h2>
@@ -126,18 +147,27 @@
 
       <section class="chat-wrap">
         <div class="chat-top">
-          <h3 id="canalTitulo"># geral</h3>
-          <span id="modoLabel">Mensagens em tempo real</span>
+          <div>
+            <h3 id="canalTitulo"># geral</h3>
+            <span id="modoLabel">Mensagens em tempo real</span>
+          </div>
+          <input id="buscaCanal" type="text" placeholder="🔍 Buscar no canal..." />
         </div>
         <div id="messages"></div>
         <div id="typingIndicator"></div>
         <div class="composer">
-          <input type="file" id="imgInput" accept="image/*" hidden />
-          <button type="button" id="btnLink" title="Link de arquivo">🔗</button>
-          <button type="button" id="btnImg" title="Imagem leve">🖼️</button>
-          <button type="button" id="btnAudio" title="Áudio">🎙️</button>
-          <input id="msgInput" type="text" placeholder="Escreve sua mensagem..." maxlength="500" disabled />
-          <button id="btnSend" class="primary" disabled>ENVIAR</button>
+          <div class="reply-bar" id="replyBar">
+            <span id="replyPreview">Respondendo...</span>
+            <button type="button" id="replyCancel">✕</button>
+          </div>
+          <div class="composer-row">
+            <input type="file" id="imgInput" accept="image/*" hidden />
+            <button type="button" id="btnLink" title="Link de arquivo">🔗</button>
+            <button type="button" id="btnImg" title="Imagem leve">🖼️</button>
+            <button type="button" id="btnAudio" title="Áudio">🎙️</button>
+            <input id="msgInput" type="text" placeholder="Escreve sua mensagem..." maxlength="500" disabled />
+            <button id="btnSend" class="primary" disabled>ENVIAR</button>
+          </div>
         </div>
       </section>
     </main>
@@ -170,6 +200,17 @@
     </div>
   </div>
 
+  <div class="modal" id="modalEdit">
+    <div class="modal-card">
+      <h3>Editar mensagem</h3>
+      <textarea id="editTexto" maxlength="500"></textarea>
+      <div class="row">
+        <button class="cancel" id="editCancel">Cancelar</button>
+        <button class="ok" id="editOk">Salvar</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     const firebaseConfig = {
       apiKey: "AIzaSyD1YbeRE0XMD4HZn-3hulQYuHa10nXFeoQ",
@@ -182,47 +223,44 @@
     };
 
     const MEMBROS = {
-  "samuel": { cargo: "Supremo Comandante", senha: "k9p2xm", pilar: true },
-  "leonardo": { cargo: "Comandante de Frota", senha: "q7m4vz", pilar: true },
-  "talles": { cargo: "Coadjutor Geral", senha: "r3nutj", pilar: true },
-
-  "maria clara": { cargo: "Comandante", senha: "h6t1kc" },
-  "gael": { cargo: "Comandante", senha: "f5j7nd" },
-  "juan": { cargo: "Comandante", senha: "m8c3ys" },
-  "Lucas Alves": { cargo: "Comandante", senha: "j7me35" },
-  "noah": { cargo: "Comandante", senha: "z1a9ue" },
-  "gabriel coutinho": { cargo: "Comandante", senha: "d7k2hs" },
-  "rafael": { cargo: "Comandante", senha: "v5n8qm" },
-  "felipe": { cargo: "Comandante", senha: "w4k9pz" },
-  "davi": { cargo: "Comandante", senha: "y7c2nm" },
-
-  "ana leticia": { cargo: "Capitão", senha: "g3y6pb" },
-  "ana letícia": { cargo: "Capitão", senha: "g3y6pb" },
-  "luana": { cargo: "Capitão", senha: "c9r4wx" },
-  "gabriela": { cargo: "Capitão", senha: "t2m7kf" },
-  "lais": { cargo: "Capitão", senha: "n6h1jq" },
-  "laís": { cargo: "Capitão", senha: "n6h1jq" },
-  "pietra": { cargo: "Capitão", senha: "u3b7hw" },
-  "vitoria": { cargo: "Capitão", senha: "e9m4zc" },
-  "vitória": { cargo: "Capitão", senha: "e9m4zc" },
-  "lorena gomes": { cargo: "Capitão", senha: "x6t8pr" },
-  "maria eduarda": { cargo: "Capitão", senha: "o4n1gs" },
-  "lorenzo ricardo": { cargo: "Capitão", senha: "h5v9ma" },
-
-  "theo": { cargo: "Diretor", senha: "w8s3ld" },
-  "théo": { cargo: "Diretor", senha: "w8s3ld" },
-  "manuella": { cargo: "Diretor", senha: "a4p9ve" },
-  "esmael": { cargo: "Diretor", senha: "j1f6qt" },
-  "enri": { cargo: "Diretor", senha: "l2q5ky" },
-  "maria alicia": { cargo: "Diretor", senha: "i8w3df" },
-  "maria alícia": { cargo: "Diretor", senha: "i8w3df" },
-  "luiz": { cargo: "Diretor", senha: "r7c2pk" },
-  "mateo": { cargo: "Diretor", senha: "q9j4tn" },
-  "caio": { cargo: "Diretor", senha: "z3l6wb" },
-  "ezequiel": { cargo: "Diretor", senha: "m1s8ye" },
-  "rebecca": { cargo: "Diretor", senha: "k4d7ux" },
-  "laura": { cargo: "Diretor", senha: "p6h2nf" }
-};
+      "samuel": { cargo: "Supremo Comandante", senha: "k9p2xm", pilar: true },
+      "leonardo": { cargo: "Comandante de Frota", senha: "q7m4vz", pilar: true },
+      "talles": { cargo: "Coadjutor Geral", senha: "r3nutj", pilar: true },
+      "maria clara": { cargo: "Comandante", senha: "h6t1kc" },
+      "gael": { cargo: "Comandante", senha: "f5j7nd" },
+      "juan": { cargo: "Comandante", senha: "m8c3ys" },
+      "Lucas Alves": { cargo: "Comandante", senha: "j7me35" },
+      "noah": { cargo: "Comandante", senha: "z1a9ue" },
+      "gabriel coutinho": { cargo: "Comandante", senha: "d7k2hs" },
+      "rafael": { cargo: "Comandante", senha: "v5n8qm" },
+      "felipe": { cargo: "Comandante", senha: "w4k9pz" },
+      "davi": { cargo: "Comandante", senha: "y7c2nm" },
+      "ana leticia": { cargo: "Capitão", senha: "g3y6pb" },
+      "ana letícia": { cargo: "Capitão", senha: "g3y6pb" },
+      "luana": { cargo: "Capitão", senha: "c9r4wx" },
+      "gabriela": { cargo: "Capitão", senha: "t2m7kf" },
+      "lais": { cargo: "Capitão", senha: "n6h1jq" },
+      "laís": { cargo: "Capitão", senha: "n6h1jq" },
+      "pietra": { cargo: "Capitão", senha: "u3b7hw" },
+      "vitoria": { cargo: "Capitão", senha: "e9m4zc" },
+      "vitória": { cargo: "Capitão", senha: "e9m4zc" },
+      "lorena gomes": { cargo: "Capitão", senha: "x6t8pr" },
+      "maria eduarda": { cargo: "Capitão", senha: "o4n1gs" },
+      "lorenzo ricardo": { cargo: "Capitão", senha: "h5v9ma" },
+      "theo": { cargo: "Diretor", senha: "w8s3ld" },
+      "théo": { cargo: "Diretor", senha: "w8s3ld" },
+      "manuella": { cargo: "Diretor", senha: "a4p9ve" },
+      "esmael": { cargo: "Diretor", senha: "j1f6qt" },
+      "enri": { cargo: "Diretor", senha: "l2q5ky" },
+      "maria alicia": { cargo: "Diretor", senha: "i8w3df" },
+      "maria alícia": { cargo: "Diretor", senha: "i8w3df" },
+      "luiz": { cargo: "Diretor", senha: "r7c2pk" },
+      "mateo": { cargo: "Diretor", senha: "q9j4tn" },
+      "caio": { cargo: "Diretor", senha: "z3l6wb" },
+      "ezequiel": { cargo: "Diretor", senha: "m1s8ye" },
+      "rebecca": { cargo: "Diretor", senha: "k4d7ux" },
+      "laura": { cargo: "Diretor", senha: "p6h2nf" }
+    };
 
     const EXPULSOS = new Set(["maria canto"]);
     const EMOJIS = ["🔥", "🛡️", "✅", "💀"];
@@ -232,7 +270,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getDatabase, ref, push, onChildAdded, onChildChanged, onChildRemoved,
-      set, onValue, get, onDisconnect, remove, query, limitToLast
+      set, update, onValue, get, onDisconnect, remove, query, limitToLast
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const app = initializeApp(firebaseConfig);
@@ -248,6 +286,9 @@
     let mediaRecorder = null;
     let audioChunks = [];
     let gravando = false;
+    let replyTo = null;
+    let editKey = null;
+    const msgCache = new Map();
     const msgNodes = new Map();
     const audioMsg = new Audio("https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg");
 
@@ -279,6 +320,14 @@
       linkOk: document.getElementById("linkOk"),
       linkCancel: document.getElementById("linkCancel"),
       dmList: document.getElementById("dmList"),
+      replyBar: document.getElementById("replyBar"),
+      replyPreview: document.getElementById("replyPreview"),
+      replyCancel: document.getElementById("replyCancel"),
+      buscaCanal: document.getElementById("buscaCanal"),
+      modalEdit: document.getElementById("modalEdit"),
+      editTexto: document.getElementById("editTexto"),
+      editOk: document.getElementById("editOk"),
+      editCancel: document.getElementById("editCancel"),
     };
 
     Object.keys(MEMBROS).forEach(n => {
@@ -303,7 +352,7 @@
       el.conn.textContent = on ? "● ONLINE" : "● OFFLINE";
     }
     function escapeHtml(str){
-      return String(str)
+      return String(str ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
@@ -322,7 +371,9 @@
       document.title = unread > 0 ? `(${unread}) SMN — Nova Nexus` : "SMN — Sistema de Mensagens Nova Nexus";
     }
     window.addEventListener("focus", () => { unread = 0; setTitleBadge(); });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { unread = 0; setTitleBadge(); } });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) { unread = 0; setTitleBadge(); }
+    });
 
     function gerarDMId(a, b){
       return [norm(a), norm(b)].sort().join("_");
@@ -339,23 +390,60 @@
     function podeApagar(m){
       return !!(user && m && (m.uid === user.uid || user.pilar));
     }
+    function podeEditar(m){
+      return !!(user && m && m.uid === user.uid);
+    }
+
+    function contarReacao(reacoes, emoji){
+      const v = reacoes?.[emoji];
+      if (!v) return 0;
+      if (typeof v === "number") return v;
+      return Object.keys(v).length;
+    }
+    function euReagi(reacoes, emoji){
+      if (!user) return false;
+      const v = reacoes?.[emoji];
+      if (!v || typeof v !== "object") return false;
+      return !!v[user.uid];
+    }
+
     function renderReacoes(m, key){
       const reacoes = m.reacoes || {};
-      let html = EMOJIS.map(e =>
-        `<button data-react="${e}" data-key="${escapeHtml(key)}">${e} ${reacoes[e] || 0}</button>`
-      ).join("");
+      let html = EMOJIS.map(e => {
+        const n = contarReacao(reacoes, e);
+        const ativo = euReagi(reacoes, e) ? " ativo" : "";
+        return `<button class="${ativo.trim()}" data-react="${e}" data-key="${escapeHtml(key)}">${e} ${n}</button>`;
+      }).join("");
+
+      html += `<button class="btn-reply" data-reply="${escapeHtml(key)}">responder</button>`;
+      if (podeEditar(m)) html += `<button class="btn-edit" data-edit="${escapeHtml(key)}">editar</button>`;
       if (podeApagar(m)) html += `<button class="btn-del" data-del="${escapeHtml(key)}">apagar</button>`;
       return html;
     }
+
+    function previewTexto(m){
+      if (m?.texto) return String(m.texto).slice(0, 80);
+      if (m?.imagem) return "[imagem]";
+      if (m?.audio) return "[áudio]";
+      if (m?.link?.url) return "[link]";
+      return "(mensagem)";
+    }
+
     function buildMsgHtml(m, key){
       let corpo = "";
-      if (m.texto) corpo += `<div class="text">${escapeHtml(m.texto)}</div>`;
+      if (m.reply) {
+        corpo += `<div class="reply-box"><b>${escapeHtml(m.reply.nome || "?")}</b><br>${escapeHtml(m.reply.texto || "")}</div>`;
+      }
+      if (m.texto) {
+        corpo += `<div class="text">${escapeHtml(m.texto)}${m.editado ? '<span class="editado">(editado)</span>' : ""}</div>`;
+      }
       if (m.link?.url) {
         corpo += `<div class="arquivo"><span>🔗</span><a href="${escapeHtml(m.link.url)}" target="_blank" rel="noopener">${escapeHtml(m.link.nome || m.link.url)}</a></div>`;
       }
       if (m.imagem) corpo += `<img class="preview" src="${m.imagem}" alt="imagem" />`;
       if (m.audio) corpo += `<div class="audio-box"><span>🎙️</span><audio controls src="${m.audio}"></audio></div>`;
       if (!corpo) corpo = `<div class="text" style="color:#7C8AA5">(vazio)</div>`;
+
       return `
         <div class="meta">
           <b>${escapeHtml(m.nome || "?")} <span style="color:#7C8AA5;font-weight:500">• ${escapeHtml(m.cargo || "")}</span></b>
@@ -364,20 +452,38 @@
         ${corpo}
         <div class="reacoes">${renderReacoes(m, key)}</div>`;
     }
+
     function bindMsgButtons(div, key){
       div.querySelectorAll("[data-react]").forEach(btn => {
         btn.onclick = () => reagir(key, btn.getAttribute("data-react"));
       });
       const del = div.querySelector("[data-del]");
       if (del) del.onclick = () => apagarMsg(key);
+      const edit = div.querySelector("[data-edit]");
+      if (edit) edit.onclick = () => abrirEditar(key);
+      const reply = div.querySelector("[data-reply]");
+      if (reply) reply.onclick = () => setReply(key);
     }
+
+    function aplicarBusca(){
+      const q = norm(el.buscaCanal.value);
+      msgNodes.forEach((div, key) => {
+        const m = msgCache.get(key);
+        if (!q) { div.style.display = ""; return; }
+        const blob = norm([m?.nome, m?.texto, m?.cargo, m?.reply?.texto].filter(Boolean).join(" "));
+        div.style.display = blob.includes(q) ? "" : "none";
+      });
+    }
+
     function upsertMsg(m, key, isNew){
       if (!m) return;
+      msgCache.set(key, m);
       const mine = !!(user && m.uid === user.uid);
       let div = msgNodes.get(key);
       if (!div) {
         div = document.createElement("div");
         div.className = "msg" + (mine ? " me" : "");
+        div.dataset.key = key;
         el.messages.appendChild(div);
         msgNodes.set(key, div);
         if (isNew && !mine && (document.hidden || !document.hasFocus())) {
@@ -388,12 +494,16 @@
       }
       div.innerHTML = buildMsgHtml(m, key);
       bindMsgButtons(div, key);
+      aplicarBusca();
       el.messages.scrollTop = el.messages.scrollHeight;
     }
+
     function removeMsgNode(key){
       const div = msgNodes.get(key);
       if (div) { div.remove(); msgNodes.delete(key); }
+      msgCache.delete(key);
     }
+
     function addSys(t){
       const d = document.createElement("div");
       d.className = "sys";
@@ -402,16 +512,78 @@
       el.messages.scrollTop = el.messages.scrollHeight;
     }
 
+    /* ===== REAÇÃO COM LIMITE ===== */
     async function reagir(msgKey, emoji){
       if (!user) return;
       const r = ref(db, `${caminhoMsgs()}/${msgKey}/reacoes/${emoji}`);
       const snap = await get(r);
-      await set(r, (snap.exists() ? Number(snap.val()) || 0 : 0) + 1);
+      const val = snap.exists() ? snap.val() : null;
+
+      if (typeof val === "number") {
+        const novo = {};
+        novo[user.uid] = true;
+        await set(r, novo);
+        return;
+      }
+
+      const mapa = (val && typeof val === "object") ? { ...val } : {};
+      if (mapa[user.uid]) delete mapa[user.uid];
+      else mapa[user.uid] = true;
+
+      if (Object.keys(mapa).length === 0) await remove(r);
+      else await set(r, mapa);
     }
+
     async function apagarMsg(msgKey){
       if (!user || !confirm("Apagar esta mensagem?")) return;
       await remove(ref(db, `${caminhoMsgs()}/${msgKey}`));
     }
+
+    /* ===== RESPONDER ===== */
+    function setReply(key){
+      const m = msgCache.get(key);
+      if (!m) return;
+      replyTo = {
+        key,
+        nome: m.nome || "?",
+        texto: previewTexto(m)
+      };
+      el.replyPreview.innerHTML = `Respondendo a <b>${escapeHtml(replyTo.nome)}</b>: ${escapeHtml(replyTo.texto)}`;
+      el.replyBar.classList.add("open");
+      el.msgInput.focus();
+    }
+    function clearReply(){
+      replyTo = null;
+      el.replyBar.classList.remove("open");
+      el.replyPreview.textContent = "";
+    }
+    el.replyCancel.onclick = clearReply;
+
+    /* ===== EDITAR ===== */
+    function abrirEditar(key){
+      const m = msgCache.get(key);
+      if (!m || !podeEditar(m)) return;
+      editKey = key;
+      el.editTexto.value = m.texto || "";
+      el.modalEdit.classList.add("open");
+      el.editTexto.focus();
+    }
+    el.editCancel.onclick = () => {
+      editKey = null;
+      el.modalEdit.classList.remove("open");
+    };
+    el.editOk.onclick = async () => {
+      if (!editKey || !user) return;
+      const texto = el.editTexto.value.trim();
+      if (!texto) return alert("Texto vazio.");
+      await update(ref(db, `${caminhoMsgs()}/${editKey}`), {
+        texto,
+        editado: true,
+        editadoEm: Date.now()
+      });
+      editKey = null;
+      el.modalEdit.classList.remove("open");
+    };
 
     function clearListeners(){
       if (unsubAdded) unsubAdded();
@@ -424,8 +596,11 @@
     function listenCanal(canal){
       clearListeners();
       msgNodes.clear();
+      msgCache.clear();
       el.messages.innerHTML = "";
       el.typingIndicator.innerHTML = "";
+      clearReply();
+      el.buscaCanal.value = "";
       addSys(`Conectado em #${canal}`);
       const q = query(ref(db, `smn/canais/${canal}/msgs`), limitToLast(80));
       unsubAdded = onChildAdded(q, snap => upsertMsg(snap.val(), snap.key, true));
@@ -437,8 +612,11 @@
     function listenDM(nome){
       clearListeners();
       msgNodes.clear();
+      msgCache.clear();
       el.messages.innerHTML = "";
       el.typingIndicator.innerHTML = "";
+      clearReply();
+      el.buscaCanal.value = "";
       addSys(`Conversa privada com ${nome}`);
       const dmId = gerarDMId(user.nome, nome);
       const q = query(ref(db, `smn/dm/${dmId}`), limitToLast(80));
@@ -487,7 +665,6 @@
     async function salvarConversaDM(nomeDestino){
       if (!user || !nomeDestino) return;
       const agora = Date.now();
-      // salva nos dois lados
       await set(ref(db, `smn/conversas/${user.uid}/${norm(nomeDestino)}`), {
         nome: nomeDestino,
         ultimaMensagem: agora
@@ -530,7 +707,7 @@
       }
       if (modoDM && !alvoDM) return;
 
-      await push(ref(db, caminhoMsgs()), {
+      const payload = {
         uid: user.uid,
         nome: user.nome,
         cargo: user.cargo,
@@ -540,9 +717,19 @@
         audio: extra.audio || null,
         createdAt: Date.now(),
         reacoes: {}
-      });
+      };
 
+      if (replyTo) {
+        payload.reply = {
+          key: replyTo.key,
+          nome: replyTo.nome,
+          texto: replyTo.texto
+        };
+      }
+
+      await push(ref(db, caminhoMsgs()), payload);
       if (modoDM && alvoDM) await salvarConversaDM(alvoDM);
+      clearReply();
     }
 
     async function sendMsg(){
@@ -702,6 +889,7 @@
       });
     });
 
+    el.buscaCanal.addEventListener("input", aplicarBusca);
     el.btnLogin.onclick = login;
     el.senha.addEventListener("keydown", e => { if (e.key === "Enter") login(); });
     el.nome.addEventListener("keydown", e => { if (e.key === "Enter") login(); });
