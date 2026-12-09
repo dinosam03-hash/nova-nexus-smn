@@ -33,12 +33,8 @@
     .header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
     .icon-btn{
       position:relative;height:40px;min-width:40px;border:none;border-radius:12px;
-      background:#152033;color:var(--cyan);cursor:pointer;font-size:16px;padding:0 10px
-    }
-    .icon-btn .badge{
-      position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;
-      border-radius:999px;font-size:10px;min-width:18px;height:18px;
-      display:flex;align-items:center;justify-content:center;font-weight:700
+      background:#152033;color:var(--cyan);cursor:pointer;font-size:16px;padding:0 10px;
+      display:inline-flex;align-items:center;justify-content:center
     }
     .status{text-align:right;font-size:11px}
     .status .on{color:var(--green);font-weight:700}
@@ -46,14 +42,12 @@
     .status small{color:var(--muted);display:block}
 
     main{flex:1;display:grid;grid-template-columns:280px 1fr;min-height:0}
-    body.sidebar-hidden main{grid-template-columns:1fr}
-    body.sidebar-hidden aside{display:none}
-
     aside{background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto}
     aside h2{font-size:11px;color:var(--muted);letter-spacing:1px;margin:12px 0 6px}
     .user-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px}
     .user-card b{color:var(--cyan)}
     .user-card p{color:var(--muted);font-size:12px;margin-top:4px}
+
     .channel,.member,.grupo-item{
       width:100%;text-align:left;background:#152033;color:var(--text);border:none;
       border-radius:12px;padding:10px 12px;margin:4px 0;cursor:pointer;font-size:13px;
@@ -158,18 +152,40 @@
     .switch label{font-size:13px;line-height:1.3}
     .cfg-note{color:var(--muted);font-size:12px;margin:8px 0 4px}
 
+    .drawer-backdrop{display:none;position:fixed;inset:var(--header-h) 0 0 0;background:rgba(0,0,0,.45);z-index:25}
+
+    /* mobile */
     @media (max-width:900px){
       main{grid-template-columns:1fr}
-      aside{display:none;position:fixed;inset:var(--header-h) 0 0 0;z-index:30;width:min(320px,88vw);border-right:1px solid var(--line)}
+      aside{
+        display:none;position:fixed;inset:var(--header-h) 0 0 0;z-index:30;
+        width:min(320px,90vw);border-right:1px solid var(--line);padding-bottom:28px
+      }
       body.drawer-open aside{display:block}
       body.drawer-open .drawer-backdrop{display:block}
-      .drawer-backdrop{display:none;position:fixed;inset:var(--header-h) 0 0 0;background:rgba(0,0,0,.45);z-index:25}
-      .composer-row{gap:6px}
+      .header-actions .icon-btn{min-width:44px;height:44px}
       .composer button.primary{flex:1}
+    }
+
+    /* compacto = mesmo comportamento de menu lateral */
+    body.compact main{grid-template-columns:1fr}
+    body.compact aside{
+      display:none;position:fixed;inset:var(--header-h) 0 0 0;z-index:30;
+      width:min(320px,90vw);border-right:1px solid var(--line);overflow:auto;padding-bottom:28px
+    }
+    body.compact.drawer-open aside{display:block}
+    body.compact.drawer-open .drawer-backdrop{display:block}
+    body.compact #btnMenu{display:inline-flex}
+
+    @media (min-width:901px){
+      body:not(.compact) aside{
+        display:block!important;position:relative;inset:auto;width:auto;max-width:none
+      }
+      body:not(.compact) .drawer-backdrop{display:none!important}
+      body:not(.compact) #btnMenu{display:none}
     }
   </style>
 </head>
-<body>
 <body>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="app">
@@ -179,10 +195,7 @@
       <span>Sistema de Mensagens • Nova Nexus</span>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" id="btnMenu" title="Canais / menu">☰</button>
-      <button class="icon-btn" id="btnNotif" title="Notificações">🔔<span class="badge" id="notifBadge" style="display:none">0</span></button>
-      <button class="icon-btn" id="btnStats" title="Estatísticas">📊</button>
-      <button class="icon-btn" id="btnGrupo" title="Criar grupo">👥</button>
+      <button class="icon-btn" id="btnMenu" title="Menu">☰</button>
       <div class="status">
         <div id="conn" class="off">● OFFLINE</div>
         <small id="who">Não autenticado</small>
@@ -196,6 +209,16 @@
         <div>Operador: <b id="sideName">—</b></div>
         <p id="sideCargo">Cargo: —</p>
       </div>
+
+      <h2>AÇÕES</h2>
+      <button class="channel" id="btnNotif" type="button">
+        <span>🔔 Notificações</span>
+        <span class="pill" id="notifBadge" style="display:none">0</span>
+      </button>
+      <button class="channel" id="btnGrupo" type="button">👥 Criar grupo</button>
+      <button class="channel" id="btnStats" type="button">📊 Estatísticas</button>
+      <button class="channel" id="btnCfg" type="button">⚙️ Configurações</button>
+
       <h2>CANAIS</h2>
       <div id="canalList"></div>
       <h2>GRUPOS</h2>
@@ -204,11 +227,6 @@
       <div id="onlineList"><p style="color:#7C8AA5;font-size:13px">Aguardando...</p></div>
       <h2>DMs</h2>
       <div id="dmList"><p style="color:#7C8AA5;font-size:13px">Nenhuma conversa</p></div>
-      <div style="margin-top:14px">
-        <button class="channel" id="btnCfg" title="Configurações" style="justify-content:center;font-weight:700">
-          ⚙️ Configurações
-        </button>
-      </div>
     </aside>
 
     <section class="chat-wrap">
@@ -284,7 +302,10 @@
   <div class="modal-card">
     <h3>🔔 Notificações</h3>
     <div id="notifList"></div>
-    <div class="row"><button class="cancel" id="notifClose">Fechar</button><button class="ok" id="notifClear">Limpar</button></div>
+    <div class="row">
+      <button class="cancel" id="notifClose">Fechar</button>
+      <button class="ok" id="notifClear">Limpar</button>
+    </div>
   </div>
 </div>
 
@@ -314,7 +335,7 @@
     <h3>⚙️ Configurações</h3>
     <p class="cfg-note">Salvas neste aparelho (localStorage).</p>
 
-    <div class="switch"><label>📱 Modo compacto</label><input type="checkbox" id="cfgCompact"></div>
+    <div class="switch"><label>📱 Modo compacto (menu ☰ no celular)</label><input type="checkbox" id="cfgCompact"></div>
     <div class="switch"><label>🔇 Silenciar sons</label><input type="checkbox" id="cfgMute"></div>
     <div class="switch"><label>⏰ Esconder horário</label><input type="checkbox" id="cfgHideTime"></div>
     <div class="switch"><label>✅ Esconder “lido por”</label><input type="checkbox" id="cfgHideReads"></div>
@@ -322,7 +343,7 @@
     <div class="switch"><label>⌨️ Digitando… oculto</label><input type="checkbox" id="cfgHideTyping"></div>
     <div class="switch"><label>📜 Scroll automático</label><input type="checkbox" id="cfgAutoScroll"></div>
     <div class="switch"><label>✨ Reduzir animações</label><input type="checkbox" id="cfgReduceMotion"></div>
-    <div class="switch"><label>⏎ Enter envia (desliga = só botão)</label><input type="checkbox" id="cfgEnterSend"></div>
+    <div class="switch"><label>⏎ Enter envia</label><input type="checkbox" id="cfgEnterSend"></div>
     <div class="switch"><label>🔔 Badge no título da aba</label><input type="checkbox" id="cfgTitleBadge"></div>
 
     <label class="cfg-note">Tamanho da fonte</label>
@@ -335,7 +356,7 @@
     <label class="cfg-note">Volume do som (0–100)</label>
     <input type="number" id="cfgVol" min="0" max="100" value="30" />
 
-    <label class="cfg-note">Máx. mensagens na memória local (50–150)</label>
+    <label class="cfg-note">Máx. mensagens na memória (50–150)</label>
     <input type="number" id="cfgMaxMsg" min="50" max="150" value="80" />
 
     <div class="row">
@@ -344,6 +365,7 @@
     </div>
   </div>
 </div>
+
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyD1YbeRE0XMD4HZn-3hulQYuHa10nXFeoQ",
@@ -398,7 +420,8 @@ const msgNodes = new Map();
 const channelUnread = {};
 const audioMsg = new Audio("https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg");
 
-/* ===== CONFIG ===== */
+const $ = id => document.getElementById(id);
+
 function loadCfg() {
   try {
     return Object.assign({
@@ -439,6 +462,10 @@ function applyCfg() {
 }
 applyCfg();
 
+function closeDrawer() {
+  document.body.classList.remove("drawer-open");
+}
+
 function openCfg() {
   $("cfgCompact").checked = !!cfg.compact;
   $("cfgMute").checked = !!cfg.mute;
@@ -455,6 +482,7 @@ function openCfg() {
   $("cfgMaxMsg").value = Number(cfg.maxMsg) || 80;
   $("modalCfg").classList.add("open");
 }
+
 function saveCfg() {
   cfg.compact = $("cfgCompact").checked;
   cfg.mute = $("cfgMute").checked;
@@ -474,7 +502,12 @@ function saveCfg() {
   $("modalCfg").classList.remove("open");
 }
 
-const $ = id => document.getElementById(id);
+$("btnMenu").onclick = () => document.body.classList.toggle("drawer-open");
+$("drawerBackdrop").onclick = closeDrawer;
+$("btnCfg").onclick = () => { closeDrawer(); openCfg(); };
+$("cfgClose").onclick = () => $("modalCfg").classList.remove("open");
+$("cfgSave").onclick = saveCfg;
+
 const el = {
   login: $("login"),
   nome: $("nome"),
@@ -533,15 +566,6 @@ const el = {
   statsBody: $("statsBody"),
   statsClose: $("statsClose")
 };
-
-$("btnCfg").onclick = openCfg;
-$("cfgClose").onclick = () => $("modalCfg").classList.remove("open");
-$("cfgSave").onclick = saveCfg;
-
-$("btnMenu").onclick = () => document.body.classList.toggle("drawer-open");
-$("drawerBackdrop").onclick = () => document.body.classList.remove("drawer-open");
-
-function closeDrawer() { document.body.classList.remove("drawer-open"); }
 
 function norm(s) {
   return String(s || "")
@@ -932,7 +956,7 @@ function listenNotifs() {
       .map(([id, v]) => ({ id, ...v }))
       .sort((a, b) => (b.at || 0) - (a.at || 0));
     const nLidas = arr.filter(x => !x.lida).length;
-    el.notifBadge.style.display = nLidas ? "flex" : "none";
+    el.notifBadge.style.display = nLidas ? "inline-block" : "none";
     el.notifBadge.textContent = String(nLidas);
     el.notifList.innerHTML = arr.slice(0, 40).map(n => `
       <div class="notif-item">
@@ -944,6 +968,7 @@ function listenNotifs() {
   });
 }
 el.btnNotif.onclick = async () => {
+  closeDrawer();
   el.modalNotif.classList.add("open");
   const snap = await get(ref(db, `smn/notificacoes/${user.uid}`));
   const val = snap.val() || {};
@@ -1098,6 +1123,7 @@ async function entrarGrupo(id, g) {
   setTimeout(() => addSys(`Grupo: ${g.nome || id}`), 50);
 }
 el.btnGrupo.onclick = async () => {
+  closeDrawer();
   if (!user) return;
   el.grupoMembros.innerHTML = await opcoesMembrosParaGrupo();
   el.modalGrupo.classList.add("open");
@@ -1126,6 +1152,7 @@ el.grupoOk.onclick = async () => {
 };
 
 el.btnStats.onclick = async () => {
+  closeDrawer();
   if (!podeStats()) return alert("Estatísticas a partir de Capitão.");
   el.modalStats.classList.add("open");
   el.statsBody.textContent = "Carregando...";
