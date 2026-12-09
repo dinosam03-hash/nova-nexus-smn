@@ -2,29 +2,54 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SMN — Sistema de Mensagens Nova Nexus</title>
   <style>
     :root{
       --bg:#050814; --panel:#0B1220; --panel2:#111827; --line:#1E293B;
       --text:#E5E7EB; --muted:#7C8AA5; --cyan:#22D3EE; --cyan2:#06B6D4;
       --green:#22C55E; --danger:#EF4444; --yellow:#FBBF24; --purple:#A78BFA;
+      --font:14px; --radius:14px; --header-h:64px;
     }
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
-    .app{display:flex;flex-direction:column;height:100vh}
-    header{height:70px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
-    .brand h1{font-size:26px;color:var(--cyan)}
+    html,body{height:100%}
+    body{
+      font-family:"Segoe UI",system-ui,sans-serif;
+      background:var(--bg);color:var(--text);
+      height:100vh;overflow:hidden;font-size:var(--font);
+    }
+    body.large-font{--font:16px}
+    body.small-font{--font:12.5px}
+    body.compact{--header-h:56px;--radius:12px}
+    body.reduce-motion *{animation:none!important;transition:none!important}
+
+    .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+    header{
+      height:var(--header-h);background:var(--panel);border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px;flex-shrink:0
+    }
+    .brand h1{font-size:clamp(20px,4vw,26px);color:var(--cyan)}
     .brand span{font-size:11px;color:var(--muted)}
-    .header-actions{display:flex;gap:8px;align-items:center}
-    .icon-btn{position:relative;height:40px;min-width:40px;border:none;border-radius:12px;background:#152033;color:var(--cyan);cursor:pointer;font-size:16px;padding:0 10px}
-    .icon-btn .badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;border-radius:999px;font-size:10px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-weight:700}
-    .status{text-align:right;font-size:12px}
+    .header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .icon-btn{
+      position:relative;height:40px;min-width:40px;border:none;border-radius:12px;
+      background:#152033;color:var(--cyan);cursor:pointer;font-size:16px;padding:0 10px
+    }
+    .icon-btn .badge{
+      position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;
+      border-radius:999px;font-size:10px;min-width:18px;height:18px;
+      display:flex;align-items:center;justify-content:center;font-weight:700
+    }
+    .status{text-align:right;font-size:11px}
     .status .on{color:var(--green);font-weight:700}
     .status .off{color:var(--danger);font-weight:700}
     .status small{color:var(--muted);display:block}
+
     main{flex:1;display:grid;grid-template-columns:280px 1fr;min-height:0}
-    aside{background:var(--panel);border-right:1px solid var(--line);padding:14px;overflow:auto}
+    body.sidebar-hidden main{grid-template-columns:1fr}
+    body.sidebar-hidden aside{display:none}
+
+    aside{background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto}
     aside h2{font-size:11px;color:var(--muted);letter-spacing:1px;margin:12px 0 6px}
     .user-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px}
     .user-card b{color:var(--cyan)}
@@ -37,25 +62,34 @@
     .channel:hover,.member:hover,.grupo-item:hover{background:#1E293B}
     .channel.active,.member.active,.grupo-item.active{background:#0E4A5A;color:var(--cyan);border:1px solid #155E75}
     .pill{background:var(--danger);color:#fff;border-radius:999px;font-size:10px;padding:2px 7px;font-weight:700}
+
     .chat-wrap{display:flex;flex-direction:column;min-height:0;background:#070B16}
-    .chat-top{padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .chat-top{
+      padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line);
+      display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0
+    }
     .chat-top h3{font-size:15px}
     .chat-top span{color:var(--muted);font-size:12px}
-    #buscaCanal{height:34px;border-radius:10px;border:1px solid var(--line);background:#0F172A;color:var(--text);padding:0 10px;font-size:13px;min-width:150px}
+    #buscaCanal{
+      height:34px;border-radius:10px;border:1px solid var(--line);background:#0F172A;
+      color:var(--text);padding:0 10px;font-size:13px;min-width:120px;flex:1;max-width:220px
+    }
     .pin-bar{
       display:none;padding:8px 14px;background:#132033;border-bottom:1px solid #1E3A5F;
-      font-size:12px;color:#93C5FD;align-items:center;justify-content:space-between;gap:8px
+      font-size:12px;color:#93C5FD;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0
     }
     .pin-bar.open{display:flex}
     .pin-bar button{background:transparent;border:none;color:#FCA5A5;cursor:pointer}
-    #messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-    .msg{max-width:min(720px,92%);background:#0F172A;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+
+    #messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+    .msg{max-width:min(720px,94%);background:#0F172A;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
     .msg.me{align-self:flex-end;background:#0B3A4A;border-color:#155E75}
     .msg.mention-hit{border-color:#A78BFA;box-shadow:0 0 0 1px rgba(167,139,250,.35)}
     .msg .meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-bottom:6px}
     .msg .meta b{color:var(--cyan)}
     .msg.me .meta b{color:#A5F3FC}
-    .msg .text{white-space:pre-wrap;line-height:1.45;font-size:14px}
+    body.hide-time .msg .meta > span:last-child{display:none}
+    .msg .text{white-space:pre-wrap;line-height:1.45;font-size:1em}
     .msg .text .men{color:#C4B5FD;font-weight:700;background:rgba(167,139,250,.12);border-radius:6px;padding:0 3px}
     .msg img.preview{max-width:min(280px,100%);border-radius:12px;margin-top:8px;display:block}
     .msg .arquivo,.msg .audio-box{margin-top:8px;padding:10px 12px;background:#152033;border:1px solid #1E293B;border-radius:12px}
@@ -65,38 +99,51 @@
     .reply-box b{color:var(--cyan)}
     .editado{font-size:11px;color:#64748B;margin-left:6px}
     .reads{font-size:11px;color:#64748B;margin-top:6px}
+    body.hide-reads .reads{display:none}
     .reacoes{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+    body.hide-reactions .reacoes{display:none}
     .reacoes button{background:#152033;border:1px solid #1E293B;color:#E5E7EB;border-radius:10px;padding:4px 8px;cursor:pointer;font-size:12px}
     .reacoes button.ativo{outline:1px solid #22D3EE;background:#0E4A5A}
     .btn-x{background:transparent;border:1px solid #334155;color:#94A3B8;border-radius:10px;padding:4px 8px;cursor:pointer;font-size:11px}
     .btn-del{border-color:#7F1D1D;color:#FCA5A5}
-    .composer{display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--panel);border-top:1px solid var(--line)}
+
+    .composer{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line);flex-shrink:0}
     .reply-bar{display:none;align-items:center;justify-content:space-between;gap:10px;background:#0F172A;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;color:#94A3B8}
     .reply-bar.open{display:flex}
-    .composer-row{display:flex;gap:8px;align-items:center}
-    .composer input[type="text"]{flex:1;height:46px;border-radius:14px;border:1px solid var(--line);background:#0F172A;color:var(--text);padding:0 14px;font-size:14px;outline:none}
-    .composer button{height:46px;min-width:46px;border:none;border-radius:14px;background:#152033;color:var(--cyan);font-weight:700;cursor:pointer;padding:0 12px}
-    .composer button.primary{background:var(--cyan2);color:#042F2E;min-width:100px}
+    .composer-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .composer input[type="text"]{
+      flex:1;min-width:120px;height:46px;border-radius:14px;border:1px solid var(--line);
+      background:#0F172A;color:var(--text);padding:0 14px;font-size:14px;outline:none
+    }
+    .composer button{
+      height:46px;min-width:42px;border:none;border-radius:14px;background:#152033;
+      color:var(--cyan);font-weight:700;cursor:pointer;padding:0 10px
+    }
+    .composer button.primary{background:var(--cyan2);color:#042F2E;min-width:88px}
     .composer button:disabled{opacity:.5;cursor:not-allowed}
     .composer button.rec-on{background:#7F1D1D;color:#FECACA}
-    #typingIndicator{min-height:26px;padding:0 16px;display:flex;align-items:center;gap:8px;color:#22D3EE;font-size:13px}
+
+    #typingIndicator{min-height:22px;padding:0 14px;display:flex;align-items:center;gap:8px;color:#22D3EE;font-size:13px;flex-shrink:0}
+    body.hide-typing #typingIndicator{display:none}
     .typing-dots{display:flex;gap:4px}
     .typing-dots span{width:8px;height:8px;border-radius:50%;background:#22D3EE;animation:pulse 1s infinite}
     .typing-dots span:nth-child(2){animation-delay:.2s}
     .typing-dots span:nth-child(3){animation-delay:.4s}
     @keyframes pulse{0%,100%{opacity:.2}50%{opacity:1}}
-    #login{position:fixed;inset:0;background:rgba(5,8,20,.92);display:flex;align-items:center;justify-content:center;z-index:40}
-    .login-card{width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px}
-    .login-card h2{color:var(--cyan);font-size:26px;margin-bottom:6px}
-    .login-card p{color:var(--muted);font-size:13px;margin-bottom:18px}
+
+    #login{position:fixed;inset:0;background:rgba(5,8,20,.92);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+    .login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
+    .login-card h2{color:var(--cyan);font-size:24px;margin-bottom:6px}
+    .login-card p{color:var(--muted);font-size:13px;margin-bottom:16px}
     .login-card label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
     .login-card input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:#0F172A;color:var(--text);padding:0 12px}
-    .login-card button{width:100%;height:48px;margin-top:18px;border:none;border-radius:14px;background:var(--cyan2);color:#042F2E;font-weight:800;cursor:pointer}
+    .login-card button{width:100%;height:48px;margin-top:16px;border:none;border-radius:14px;background:var(--cyan2);color:#042F2E;font-weight:800;cursor:pointer}
     .erro{color:#FCA5A5;font-size:13px;margin-top:10px;min-height:18px}
     .sys{align-self:center;color:var(--muted);font-size:12px;padding:4px 8px}
-    .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
     .modal.open{display:flex}
-    .modal-card{width:min(480px,96vw);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+    .modal-card{width:min(480px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;-webkit-overflow-scrolling:touch}
     .modal-card h3{color:var(--cyan);margin-bottom:10px}
     .modal-card input,.modal-card textarea,.modal-card select{width:100%;border-radius:10px;border:1px solid var(--line);background:#0F172A;color:var(--text);padding:10px 12px;margin:8px 0;font-family:inherit}
     .modal-card textarea{min-height:90px;resize:vertical}
@@ -105,13 +152,25 @@
     .ok{background:var(--cyan2);color:#042F2E}
     .cancel{background:#152033;color:var(--text)}
     .notif-item,.stat-card{background:#0F172A;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
-    .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-    .stat-card .v{font-size:24px;font-weight:800;color:var(--cyan)}
-    .chip{display:inline-block;background:#152033;border-radius:999px;padding:4px 10px;margin:3px;font-size:12px}
-    @media (max-width:900px){main{grid-template-columns:1fr}aside{display:none}}
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+    .stat-card .v{font-size:22px;font-weight:800;color:var(--cyan)}
+    .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;background:#0F172A;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+    .switch label{font-size:13px;line-height:1.3}
+    .cfg-note{color:var(--muted);font-size:12px;margin:8px 0 4px}
+
+    @media (max-width:900px){
+      main{grid-template-columns:1fr}
+      aside{display:none;position:fixed;inset:var(--header-h) 0 0 0;z-index:30;width:min(320px,88vw);border-right:1px solid var(--line)}
+      body.drawer-open aside{display:block}
+      body.drawer-open .drawer-backdrop{display:block}
+      .drawer-backdrop{display:none;position:fixed;inset:var(--header-h) 0 0 0;background:rgba(0,0,0,.45);z-index:25}
+      .composer-row{gap:6px}
+      .composer button.primary{flex:1}
+    }
   </style>
 </head>
 <body>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="app">
   <header>
     <div class="brand">
@@ -119,9 +178,11 @@
       <span>Sistema de Mensagens • Nova Nexus</span>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" id="btnMenu" title="Canais / menu">☰</button>
       <button class="icon-btn" id="btnNotif" title="Notificações">🔔<span class="badge" id="notifBadge" style="display:none">0</span></button>
       <button class="icon-btn" id="btnStats" title="Estatísticas">📊</button>
       <button class="icon-btn" id="btnGrupo" title="Criar grupo">👥</button>
+      <button class="icon-btn" id="btnCfg" title="Configurações">⚙️</button>
       <div class="status">
         <div id="conn" class="off">● OFFLINE</div>
         <small id="who">Não autenticado</small>
@@ -130,7 +191,7 @@
   </header>
 
   <main>
-    <aside>
+    <aside id="sidebar">
       <div class="user-card">
         <div>Operador: <b id="sideName">—</b></div>
         <p id="sideCargo">Cargo: —</p>
@@ -169,7 +230,7 @@
           <button type="button" id="btnLink" title="Link">🔗</button>
           <button type="button" id="btnImg" title="Imagem">🖼️</button>
           <button type="button" id="btnAudio" title="Áudio">🎙️</button>
-          <input id="msgInput" type="text" placeholder="Mensagem... use @Nome pra mencionar" maxlength="500" disabled />
+          <input id="msgInput" type="text" placeholder="Mensagem... use @Nome" maxlength="500" disabled />
           <button id="btnSend" class="primary" disabled>ENVIAR</button>
         </div>
       </div>
@@ -182,10 +243,10 @@
     <h2>NEXIA // SMN</h2>
     <p>Nome oficial + senha individual.</p>
     <label>Nome</label>
-    <input id="nome" list="listaMembros" placeholder="Ex: Samuel" />
+    <input id="nome" list="listaMembros" placeholder="Ex: Samuel" autocomplete="username" />
     <datalist id="listaMembros"></datalist>
     <label>Senha</label>
-    <input id="senha" type="password" />
+    <input id="senha" type="password" autocomplete="current-password" />
     <button id="btnLogin">ENTRAR NO SMN</button>
     <div class="erro" id="loginErro"></div>
   </div>
@@ -243,6 +304,42 @@
   </div>
 </div>
 
+<div class="modal" id="modalCfg">
+  <div class="modal-card">
+    <h3>⚙️ Configurações</h3>
+    <p class="cfg-note">Salvas neste aparelho (localStorage).</p>
+
+    <div class="switch"><label>📱 Modo compacto</label><input type="checkbox" id="cfgCompact"></div>
+    <div class="switch"><label>🔇 Silenciar sons</label><input type="checkbox" id="cfgMute"></div>
+    <div class="switch"><label>⏰ Esconder horário</label><input type="checkbox" id="cfgHideTime"></div>
+    <div class="switch"><label>✅ Esconder “lido por”</label><input type="checkbox" id="cfgHideReads"></div>
+    <div class="switch"><label>😊 Esconder reações/botões</label><input type="checkbox" id="cfgHideReact"></div>
+    <div class="switch"><label>⌨️ Digitando… oculto</label><input type="checkbox" id="cfgHideTyping"></div>
+    <div class="switch"><label>📜 Scroll automático</label><input type="checkbox" id="cfgAutoScroll"></div>
+    <div class="switch"><label>✨ Reduzir animações</label><input type="checkbox" id="cfgReduceMotion"></div>
+    <div class="switch"><label>⏎ Enter envia (desliga = só botão)</label><input type="checkbox" id="cfgEnterSend"></div>
+    <div class="switch"><label>🔔 Badge no título da aba</label><input type="checkbox" id="cfgTitleBadge"></div>
+
+    <label class="cfg-note">Tamanho da fonte</label>
+    <select id="cfgFont">
+      <option value="small">Pequena</option>
+      <option value="normal">Normal</option>
+      <option value="large">Grande</option>
+    </select>
+
+    <label class="cfg-note">Volume do som (0–100)</label>
+    <input type="number" id="cfgVol" min="0" max="100" value="30" />
+
+    <label class="cfg-note">Máx. mensagens na memória local (50–150)</label>
+    <input type="number" id="cfgMaxMsg" min="50" max="150" value="80" />
+
+    <div class="row">
+      <button class="cancel" id="cfgClose">Fechar</button>
+      <button class="ok" id="cfgSave">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyD1YbeRE0XMD4HZn-3hulQYuHa10nXFeoQ",
@@ -296,6 +393,82 @@ const msgCache = new Map();
 const msgNodes = new Map();
 const channelUnread = {};
 const audioMsg = new Audio("https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg");
+
+/* ===== CONFIG ===== */
+function loadCfg() {
+  try {
+    return Object.assign({
+      compact: true,
+      mute: false,
+      hideTime: false,
+      hideReads: false,
+      hideReact: false,
+      hideTyping: false,
+      autoScroll: true,
+      reduceMotion: false,
+      enterSend: true,
+      titleBadge: true,
+      font: "normal",
+      vol: 30,
+      maxMsg: 80
+    }, JSON.parse(localStorage.getItem("smn_cfg") || "{}"));
+  } catch {
+    return {
+      compact: true, mute: false, hideTime: false, hideReads: false, hideReact: false,
+      hideTyping: false, autoScroll: true, reduceMotion: false, enterSend: true,
+      titleBadge: true, font: "normal", vol: 30, maxMsg: 80
+    };
+  }
+}
+let cfg = loadCfg();
+
+function applyCfg() {
+  document.body.classList.toggle("compact", !!cfg.compact);
+  document.body.classList.toggle("hide-time", !!cfg.hideTime);
+  document.body.classList.toggle("hide-reads", !!cfg.hideReads);
+  document.body.classList.toggle("hide-reactions", !!cfg.hideReact);
+  document.body.classList.toggle("hide-typing", !!cfg.hideTyping);
+  document.body.classList.toggle("reduce-motion", !!cfg.reduceMotion);
+  document.body.classList.toggle("large-font", cfg.font === "large");
+  document.body.classList.toggle("small-font", cfg.font === "small");
+  audioMsg.volume = Math.max(0, Math.min(1, (Number(cfg.vol) || 0) / 100));
+}
+applyCfg();
+
+function openCfg() {
+  $("cfgCompact").checked = !!cfg.compact;
+  $("cfgMute").checked = !!cfg.mute;
+  $("cfgHideTime").checked = !!cfg.hideTime;
+  $("cfgHideReads").checked = !!cfg.hideReads;
+  $("cfgHideReact").checked = !!cfg.hideReact;
+  $("cfgHideTyping").checked = !!cfg.hideTyping;
+  $("cfgAutoScroll").checked = !!cfg.autoScroll;
+  $("cfgReduceMotion").checked = !!cfg.reduceMotion;
+  $("cfgEnterSend").checked = !!cfg.enterSend;
+  $("cfgTitleBadge").checked = !!cfg.titleBadge;
+  $("cfgFont").value = cfg.font || "normal";
+  $("cfgVol").value = Number(cfg.vol) || 30;
+  $("cfgMaxMsg").value = Number(cfg.maxMsg) || 80;
+  $("modalCfg").classList.add("open");
+}
+function saveCfg() {
+  cfg.compact = $("cfgCompact").checked;
+  cfg.mute = $("cfgMute").checked;
+  cfg.hideTime = $("cfgHideTime").checked;
+  cfg.hideReads = $("cfgHideReads").checked;
+  cfg.hideReact = $("cfgHideReact").checked;
+  cfg.hideTyping = $("cfgHideTyping").checked;
+  cfg.autoScroll = $("cfgAutoScroll").checked;
+  cfg.reduceMotion = $("cfgReduceMotion").checked;
+  cfg.enterSend = $("cfgEnterSend").checked;
+  cfg.titleBadge = $("cfgTitleBadge").checked;
+  cfg.font = $("cfgFont").value || "normal";
+  cfg.vol = Math.max(0, Math.min(100, Number($("cfgVol").value) || 0));
+  cfg.maxMsg = Math.max(50, Math.min(150, Number($("cfgMaxMsg").value) || 80));
+  localStorage.setItem("smn_cfg", JSON.stringify(cfg));
+  applyCfg();
+  $("modalCfg").classList.remove("open");
+}
 
 const $ = id => document.getElementById(id);
 const el = {
@@ -357,9 +530,15 @@ const el = {
   statsClose: $("statsClose")
 };
 
-/* =========================
-   HELPERS
-========================= */
+$("btnCfg").onclick = openCfg;
+$("cfgClose").onclick = () => $("modalCfg").classList.remove("open");
+$("cfgSave").onclick = saveCfg;
+
+$("btnMenu").onclick = () => document.body.classList.toggle("drawer-open");
+$("drawerBackdrop").onclick = () => document.body.classList.remove("drawer-open");
+
+function closeDrawer() { document.body.classList.remove("drawer-open"); }
+
 function norm(s) {
   return String(s || "")
     .toLowerCase()
@@ -368,11 +547,9 @@ function norm(s) {
     .trim()
     .replace(/\s+/g, " ");
 }
-
 function uidFromName(nome) {
   return norm(nome).replace(/\s+/g, "-");
 }
-
 function escapeHtml(str) {
   return String(str ?? "")
     .replaceAll("&", "&amp;")
@@ -380,7 +557,6 @@ function escapeHtml(str) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 }
-
 function formatHora(ts) {
   try {
     return new Date(typeof ts === "number" ? ts : Date.now())
@@ -389,120 +565,75 @@ function formatHora(ts) {
     return "--:--";
   }
 }
-
 function setOnlineUI(on) {
   el.conn.className = on ? "on" : "off";
   el.conn.textContent = on ? "● ONLINE" : "● OFFLINE";
 }
-
 function playMsgSound() {
+  if (cfg.mute) return;
   try {
     audioMsg.currentTime = 0;
-    audioMsg.volume = 0.3;
+    audioMsg.volume = Math.max(0, Math.min(1, (Number(cfg.vol) || 0) / 100));
     audioMsg.play().catch(() => {});
   } catch {}
 }
-
 function setTitleBadge() {
+  if (!cfg.titleBadge) {
+    document.title = "SMN — Sistema de Mensagens Nova Nexus";
+    return;
+  }
   document.title = unread > 0
     ? `(${unread}) SMN — Nova Nexus`
     : "SMN — Sistema de Mensagens Nova Nexus";
 }
-
-window.addEventListener("focus", () => {
-  unread = 0;
-  setTitleBadge();
-});
-
+window.addEventListener("focus", () => { unread = 0; setTitleBadge(); });
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    unread = 0;
-    setTitleBadge();
-  }
+  if (!document.hidden) { unread = 0; setTitleBadge(); }
 });
 
-function nivelUser() {
-  return user?.nivel ?? 0;
-}
-
-function podeCanal(c) {
-  return nivelUser() >= (c.min || 0);
-}
-
-function podeFixar() {
-  return nivelUser() >= 70 || !!user?.pilar;
-}
-
-function podeStats() {
-  return nivelUser() >= 50 || !!user?.pilar;
-}
+function nivelUser() { return user?.nivel ?? 0; }
+function podeCanal(c) { return nivelUser() >= (c.min || 0); }
+function podeFixar() { return nivelUser() >= 70 || !!user?.pilar; }
+function podeStats() { return nivelUser() >= 50 || !!user?.pilar; }
 
 function caminhoMsgs() {
-  if (modo === "dm" && alvoDM) {
-    return `smn/dm/${[norm(user.nome), norm(alvoDM)].sort().join("_")}`;
-  }
-  if (modo === "grupo" && grupoAtual) {
-    return `smn/grupos/${grupoAtual}/msgs`;
-  }
+  if (modo === "dm" && alvoDM) return `smn/dm/${[norm(user.nome), norm(alvoDM)].sort().join("_")}`;
+  if (modo === "grupo" && grupoAtual) return `smn/grupos/${grupoAtual}/msgs`;
   return `smn/canais/${canalAtual}/msgs`;
 }
-
 function caminhoTyping() {
-  if (modo === "dm" && alvoDM) {
-    return `smn/typing/dm_${[norm(user.nome), norm(alvoDM)].sort().join("_")}`;
-  }
-  if (modo === "grupo" && grupoAtual) {
-    return `smn/typing/grupo_${grupoAtual}`;
-  }
+  if (modo === "dm" && alvoDM) return `smn/typing/dm_${[norm(user.nome), norm(alvoDM)].sort().join("_")}`;
+  if (modo === "grupo" && grupoAtual) return `smn/typing/grupo_${grupoAtual}`;
   return `smn/typing/${canalAtual}`;
 }
-
 function caminhoPin() {
   if (modo === "grupo" && grupoAtual) return `smn/grupos/${grupoAtual}/pinned`;
   if (modo === "canal") return `smn/canais/${canalAtual}/pinned`;
   return null;
 }
-
 function caminhoRead() {
-  if (modo === "dm" && alvoDM) {
-    return `smn/reads/dm_${[norm(user.nome), norm(alvoDM)].sort().join("_")}/${user.uid}`;
-  }
-  if (modo === "grupo" && grupoAtual) {
-    return `smn/reads/grupo_${grupoAtual}/${user.uid}`;
-  }
+  if (modo === "dm" && alvoDM) return `smn/reads/dm_${[norm(user.nome), norm(alvoDM)].sort().join("_")}/${user.uid}`;
+  if (modo === "grupo" && grupoAtual) return `smn/reads/grupo_${grupoAtual}/${user.uid}`;
   return `smn/reads/canal_${canalAtual}/${user.uid}`;
 }
 
-/* =========================
-   AUTH / USUÁRIOS (FIREBASE)
-========================= */
 function senhaDoRegistro(reg) {
   if (!reg) return null;
-  // futuro:
-  // if (reg.senhaHash) return { tipo: "hash", valor: reg.senhaHash };
   return { tipo: "plain", valor: reg.senha ?? null };
 }
-
 function senhaBate(digitada, reg) {
   const info = senhaDoRegistro(reg);
   if (!info || info.valor == null) return false;
-  if (info.tipo === "plain") return digitada === info.valor;
-  return false;
+  return digitada === info.valor;
 }
-
 async function buscarUsuario(nome) {
   const alvo = norm(nome);
   if (!alvo) return null;
-
   const idDireto = uidFromName(nome);
   const snapDireto = await get(ref(db, `smn/usuarios/${idDireto}`));
-  if (snapDireto.exists()) {
-    return { id: idDireto, ...snapDireto.val() };
-  }
-
+  if (snapDireto.exists()) return { id: idDireto, ...snapDireto.val() };
   const snapAll = await get(ref(db, "smn/usuarios"));
   if (!snapAll.exists()) return null;
-
   const all = snapAll.val();
   for (const [id, reg] of Object.entries(all)) {
     if (!reg) continue;
@@ -511,24 +642,16 @@ async function buscarUsuario(nome) {
   }
   return null;
 }
-
 async function criarUsuario(nome, senha, cargo, nivel = 0, pilar = false) {
   const id = uidFromName(nome);
   if (!id) throw new Error("Nome inválido");
-
   const payload = {
-    nome: String(nome).trim(),
-    senha: String(senha),
-    cargo: String(cargo || "Membro"),
-    nivel: Number(nivel) || 0,
-    pilar: !!pilar,
-    atualizadoEm: Date.now()
+    nome: String(nome).trim(), senha: String(senha), cargo: String(cargo || "Membro"),
+    nivel: Number(nivel) || 0, pilar: !!pilar, atualizadoEm: Date.now()
   };
-
   await set(ref(db, `smn/usuarios/${id}`), payload);
   return { id, ...payload };
 }
-
 function montarUser(reg) {
   return {
     uid: reg.id || uidFromName(reg.nome),
@@ -538,7 +661,6 @@ function montarUser(reg) {
     nivel: Number(reg.nivel) || 0
   };
 }
-
 async function carregarListaMembrosLogin() {
   try {
     const snap = await get(ref(db, "smn/usuarios"));
@@ -550,11 +672,8 @@ async function carregarListaMembrosLogin() {
       opt.value = u.nome;
       el.listaMembros.appendChild(opt);
     });
-  } catch (e) {
-    console.error("Falha ao carregar membros:", e);
-  }
+  } catch (e) { console.error(e); }
 }
-
 async function opcoesMembrosParaGrupo() {
   const snap = await get(ref(db, "smn/usuarios"));
   if (!snap.exists()) return "";
@@ -564,9 +683,6 @@ async function opcoesMembrosParaGrupo() {
     .join("");
 }
 
-/* =========================
-   UI CANAIS
-========================= */
 function renderCanais() {
   el.canalList.innerHTML = CANAIS.map(c => {
     const lock = !podeCanal(c);
@@ -576,24 +692,20 @@ function renderCanais() {
       ${u > 0 ? `<span class="pill">${u}</span>` : ""}
     </button>`;
   }).join("");
-
   el.canalList.querySelectorAll(".channel").forEach(btn => {
     btn.onclick = () => {
       if (btn.disabled) return alert("Sem permissão pra este canal.");
       entrarCanal(btn.dataset.canal);
+      closeDrawer();
     };
   });
 }
 
-/* =========================
-   MENSAGENS / RENDER
-========================= */
 function destacarMencoes(texto) {
   return escapeHtml(texto).replace(/@([\wÀ-ÿ]+(?:\s+[\wÀ-ÿ]+)?)/g, (full, nome) => {
     return `<span class="men">@${escapeHtml(nome)}</span>`;
   });
 }
-
 function extrairMencoes(texto) {
   const out = [];
   const re = /@([\wÀ-ÿ]+(?:\s+[\wÀ-ÿ]+)?)/g;
@@ -601,28 +713,23 @@ function extrairMencoes(texto) {
   while ((m = re.exec(texto))) out.push(m[1].trim());
   return out;
 }
-
 function contarReacao(reacoes, emoji) {
   const v = reacoes?.[emoji];
   if (!v) return 0;
   if (typeof v === "number") return v;
   return Object.keys(v).length;
 }
-
 function euReagi(reacoes, emoji) {
   if (!user) return false;
   const v = reacoes?.[emoji];
   return !!(v && typeof v === "object" && v[user.uid]);
 }
-
 function podeApagar(m) {
   return !!(user && m && (m.uid === user.uid || user.pilar || nivelUser() >= 90));
 }
-
 function podeEditar(m) {
   return !!(user && m && m.uid === user.uid);
 }
-
 function renderReacoes(m, key) {
   const reacoes = m.reacoes || {};
   let html = EMOJIS.map(e => {
@@ -630,14 +737,12 @@ function renderReacoes(m, key) {
     const ativo = euReagi(reacoes, e) ? " ativo" : "";
     return `<button class="${ativo.trim()}" data-react="${e}" data-key="${escapeHtml(key)}">${e} ${n}</button>`;
   }).join("");
-
   html += `<button class="btn-x" data-reply="${escapeHtml(key)}">responder</button>`;
   if (podeFixar()) html += `<button class="btn-x" data-pin="${escapeHtml(key)}">📌</button>`;
   if (podeEditar(m)) html += `<button class="btn-x" data-edit="${escapeHtml(key)}">editar</button>`;
   if (podeApagar(m)) html += `<button class="btn-x btn-del" data-del="${escapeHtml(key)}">apagar</button>`;
   return html;
 }
-
 function previewTexto(m) {
   if (m?.texto) return String(m.texto).slice(0, 80);
   if (m?.imagem) return "[imagem]";
@@ -645,7 +750,6 @@ function previewTexto(m) {
   if (m?.link?.url) return "[link]";
   return "(mensagem)";
 }
-
 function buildMsgHtml(m, key) {
   let corpo = "";
   if (m.reply) {
@@ -660,10 +764,8 @@ function buildMsgHtml(m, key) {
   if (m.imagem) corpo += `<img class="preview" src="${m.imagem}" alt="img"/>`;
   if (m.audio) corpo += `<div class="audio-box">🎙️<audio controls src="${m.audio}"></audio></div>`;
   if (!corpo) corpo = `<div class="text" style="color:#7C8AA5">(vazio)</div>`;
-
   const reads = m.reads ? Object.keys(m.reads).length : 0;
   const readsHtml = reads ? `<div class="reads">✅ lido por ${reads}</div>` : "";
-
   return `
     <div class="meta">
       <b>${escapeHtml(m.nome || "?")} <span style="color:#7C8AA5;font-weight:500">• ${escapeHtml(m.cargo || "")}</span></b>
@@ -673,7 +775,6 @@ function buildMsgHtml(m, key) {
     ${readsHtml}
     <div class="reacoes">${renderReacoes(m, key)}</div>`;
 }
-
 function bindMsgButtons(div, key) {
   div.querySelectorAll("[data-react]").forEach(btn => {
     btn.onclick = () => reagir(key, btn.getAttribute("data-react"));
@@ -687,32 +788,25 @@ function bindMsgButtons(div, key) {
   const pin = div.querySelector("[data-pin]");
   if (pin) pin.onclick = () => fixarMsg(key);
 }
-
 function aplicarBusca() {
   const q = norm(el.buscaCanal.value);
   msgNodes.forEach((div, key) => {
     const m = msgCache.get(key);
-    if (!q) {
-      div.style.display = "";
-      return;
-    }
+    if (!q) { div.style.display = ""; return; }
     const blob = norm([m?.nome, m?.texto, m?.cargo, m?.reply?.texto].filter(Boolean).join(" "));
     div.style.display = blob.includes(q) ? "" : "none";
   });
 }
-
 function upsertMsg(m, key, isNew) {
   if (!m) return;
   msgCache.set(key, m);
   const mine = !!(user && m.uid === user.uid);
   let div = msgNodes.get(key);
-
   if (!div) {
     div = document.createElement("div");
     div.className = "msg" + (mine ? " me" : "");
     el.messages.appendChild(div);
     msgNodes.set(key, div);
-
     if (isNew && !mine && (document.hidden || !document.hasFocus())) {
       unread++;
       setTitleBadge();
@@ -721,63 +815,45 @@ function upsertMsg(m, key, isNew) {
   } else {
     div.className = "msg" + (mine ? " me" : "");
   }
-
   if (m.texto && user && norm(m.texto).includes("@" + norm(user.nome))) {
     div.classList.add("mention-hit");
   }
-
   div.innerHTML = buildMsgHtml(m, key);
   bindMsgButtons(div, key);
   aplicarBusca();
-  el.messages.scrollTop = el.messages.scrollHeight;
-
+  if (cfg.autoScroll) el.messages.scrollTop = el.messages.scrollHeight;
   if (user && !mine) marcarLida(key);
 }
-
 function removeMsgNode(key) {
   const div = msgNodes.get(key);
   if (div) div.remove();
   msgNodes.delete(key);
   msgCache.delete(key);
 }
-
 function addSys(t) {
   const d = document.createElement("div");
   d.className = "sys";
   d.textContent = t;
   el.messages.appendChild(d);
-  el.messages.scrollTop = el.messages.scrollHeight;
+  if (cfg.autoScroll) el.messages.scrollTop = el.messages.scrollHeight;
 }
 
-/* =========================
-   AÇÕES DE MENSAGEM
-========================= */
 async function reagir(msgKey, emoji) {
   if (!user) return;
   const r = ref(db, `${caminhoMsgs()}/${msgKey}/reacoes/${emoji}`);
   const snap = await get(r);
   const val = snap.exists() ? snap.val() : null;
-
   if (typeof val === "number") {
-    const novo = {};
-    novo[user.uid] = true;
-    await set(r, novo);
-    return;
+    const novo = {}; novo[user.uid] = true; await set(r, novo); return;
   }
-
   const mapa = (val && typeof val === "object") ? { ...val } : {};
-  if (mapa[user.uid]) delete mapa[user.uid];
-  else mapa[user.uid] = true;
-
-  if (!Object.keys(mapa).length) await remove(r);
-  else await set(r, mapa);
+  if (mapa[user.uid]) delete mapa[user.uid]; else mapa[user.uid] = true;
+  if (!Object.keys(mapa).length) await remove(r); else await set(r, mapa);
 }
-
 async function apagarMsg(msgKey) {
   if (!user || !confirm("Apagar mensagem?")) return;
   await remove(ref(db, `${caminhoMsgs()}/${msgKey}`));
 }
-
 function setReply(key) {
   const m = msgCache.get(key);
   if (!m) return;
@@ -786,7 +862,6 @@ function setReply(key) {
   el.replyBar.classList.add("open");
   el.msgInput.focus();
 }
-
 function clearReply() {
   replyTo = null;
   el.replyBar.classList.remove("open");
@@ -801,96 +876,60 @@ function abrirEditar(key) {
   el.editTexto.value = m.texto || "";
   el.modalEdit.classList.add("open");
 }
-
-el.editCancel.onclick = () => {
-  editKey = null;
-  el.modalEdit.classList.remove("open");
-};
-
+el.editCancel.onclick = () => { editKey = null; el.modalEdit.classList.remove("open"); };
 el.editOk.onclick = async () => {
   if (!editKey) return;
   const texto = el.editTexto.value.trim();
   if (!texto) return alert("Vazio.");
-  await update(ref(db, `${caminhoMsgs()}/${editKey}`), {
-    texto,
-    editado: true,
-    editadoEm: Date.now()
-  });
+  await update(ref(db, `${caminhoMsgs()}/${editKey}`), { texto, editado: true, editadoEm: Date.now() });
   editKey = null;
   el.modalEdit.classList.remove("open");
 };
 
-/* =========================
-   FIXAR
-========================= */
 async function fixarMsg(key) {
   if (!podeFixar()) return alert("Só Comandante+ fixa mensagem.");
   const m = msgCache.get(key);
   if (!m) return;
   const path = caminhoPin();
   if (!path) return alert("DM não tem pin.");
-  await set(ref(db, path), {
-    key,
-    nome: m.nome,
-    texto: previewTexto(m),
-    by: user.nome,
-    at: Date.now()
-  });
+  await set(ref(db, path), { key, nome: m.nome, texto: previewTexto(m), by: user.nome, at: Date.now() });
 }
-
 function listenPin() {
   const path = caminhoPin();
-  if (!path) {
-    el.pinBar.classList.remove("open");
-    return;
-  }
+  if (!path) { el.pinBar.classList.remove("open"); return; }
   const u = onValue(ref(db, path), snap => {
     pinData = snap.val();
     if (pinData && pinData.texto) {
       el.pinText.textContent = `📌 ${pinData.nome || ""}: ${pinData.texto}`;
       el.pinBar.classList.add("open");
-    } else {
-      el.pinBar.classList.remove("open");
-    }
+    } else el.pinBar.classList.remove("open");
   });
   unsubs.push(u);
 }
-
 el.pinClear.onclick = async () => {
   if (!podeFixar()) return alert("Sem permissão.");
   const path = caminhoPin();
   if (path) await remove(ref(db, path));
 };
 
-/* =========================
-   LIDO / NOTIF / MENÇÃO
-========================= */
 async function marcarLida(msgKey) {
   try {
     await set(ref(db, `${caminhoMsgs()}/${msgKey}/reads/${user.uid}`), Date.now());
     await set(ref(db, caminhoRead()), { at: Date.now(), lastMsg: msgKey });
   } catch {}
 }
-
 async function pushNotif(uid, data) {
   if (!uid) return;
-  await push(ref(db, `smn/notificacoes/${uid}`), {
-    ...data,
-    at: Date.now(),
-    lida: false
-  });
+  await push(ref(db, `smn/notificacoes/${uid}`), { ...data, at: Date.now(), lida: false });
 }
-
 function listenNotifs() {
   onValue(ref(db, `smn/notificacoes/${user.uid}`), snap => {
     const arr = Object.entries(snap.val() || {})
       .map(([id, v]) => ({ id, ...v }))
       .sort((a, b) => (b.at || 0) - (a.at || 0));
-
     const nLidas = arr.filter(x => !x.lida).length;
     el.notifBadge.style.display = nLidas ? "flex" : "none";
     el.notifBadge.textContent = String(nLidas);
-
     el.notifList.innerHTML = arr.slice(0, 40).map(n => `
       <div class="notif-item">
         <b>${escapeHtml(n.tipo || "aviso")}</b><br>
@@ -900,30 +939,22 @@ function listenNotifs() {
     `).join("") || `<p style="color:#94A3B8">Nenhuma notificação</p>`;
   });
 }
-
 el.btnNotif.onclick = async () => {
   el.modalNotif.classList.add("open");
   const snap = await get(ref(db, `smn/notificacoes/${user.uid}`));
   const val = snap.val() || {};
   for (const id of Object.keys(val)) {
-    if (!val[id].lida) {
-      await update(ref(db, `smn/notificacoes/${user.uid}/${id}`), { lida: true });
-    }
+    if (!val[id].lida) await update(ref(db, `smn/notificacoes/${user.uid}/${id}`), { lida: true });
   }
 };
-
 el.notifClose.onclick = () => el.modalNotif.classList.remove("open");
-
-el.notifClear.onclick = async () => {
-  await remove(ref(db, `smn/notificacoes/${user.uid}`));
-};
+el.notifClear.onclick = async () => { await remove(ref(db, `smn/notificacoes/${user.uid}`)); };
 
 async function processarMencoes(texto, origem) {
   const nomes = extrairMencoes(texto);
   for (const nome of nomes) {
     const reg = await buscarUsuario(nome);
-    if (!reg) continue;
-    if (reg.id === user.uid) continue;
+    if (!reg || reg.id === user.uid) continue;
     await pushNotif(reg.id, {
       tipo: "menção",
       texto: `${user.nome} mencionou você em ${origem}: "${texto.slice(0, 80)}"`,
@@ -932,16 +963,10 @@ async function processarMencoes(texto, origem) {
   }
 }
 
-/* =========================
-   LISTENERS / NAVEGAÇÃO
-========================= */
 function clearListeners() {
-  unsubs.forEach(u => {
-    try { u(); } catch {}
-  });
+  unsubs.forEach(u => { try { u(); } catch {} });
   unsubs = [];
 }
-
 function listenMsgs(path) {
   clearListeners();
   msgNodes.clear();
@@ -950,63 +975,50 @@ function listenMsgs(path) {
   el.typingIndicator.innerHTML = "";
   clearReply();
   el.buscaCanal.value = "";
-
-  const q = query(ref(db, path), limitToLast(80));
+  const lim = Math.max(50, Math.min(150, Number(cfg.maxMsg) || 80));
+  const q = query(ref(db, path), limitToLast(lim));
   unsubs.push(onChildAdded(q, snap => upsertMsg(snap.val(), snap.key, true)));
   unsubs.push(onChildChanged(q, snap => upsertMsg(snap.val(), snap.key, false)));
   unsubs.push(onChildRemoved(q, snap => removeMsgNode(snap.key)));
   setupTyping();
   listenPin();
 }
-
 function entrarCanal(canal) {
-  const cfg = CANAIS.find(c => c.id === canal);
-  if (cfg && !podeCanal(cfg)) return alert("Sem permissão.");
-
+  const ccfg = CANAIS.find(c => c.id === canal);
+  if (ccfg && !podeCanal(ccfg)) return alert("Sem permissão.");
   modo = "canal";
   canalAtual = canal;
   alvoDM = null;
   grupoAtual = null;
   channelUnread[canal] = 0;
   renderCanais();
-
   el.canalTitulo.textContent = "# " + canal;
-  el.modoLabel.textContent = "Canal • nível mín. " + (cfg?.min || 0);
+  el.modoLabel.textContent = "Canal • nível mín. " + (ccfg?.min || 0);
   listenMsgs(`smn/canais/${canal}/msgs`);
   setTimeout(() => addSys(`Conectado em #${canal}`), 50);
 }
-
 function setupTyping() {
   const base = caminhoTyping();
   const typingRef = ref(db, `${base}/${user.uid}`);
-
   el.msgInput.oninput = () => {
     set(typingRef, { nome: user.nome, at: Date.now() });
     clearTimeout(typingTimeout);
     typingTimeout = setTimeout(() => remove(typingRef), 1800);
   };
-
   unsubs.push(onValue(ref(db, base), snap => {
     const outros = Object.values(snap.val() || {}).filter(p => p && p.nome !== user.nome);
-    if (!outros.length) {
-      el.typingIndicator.innerHTML = "";
-      return;
-    }
+    if (!outros.length) { el.typingIndicator.innerHTML = ""; return; }
     el.typingIndicator.innerHTML = `
       <div class="typing-dots"><span></span><span></span><span></span></div>
       <span>${escapeHtml(outros.map(o => o.nome).slice(0, 3).join(", "))} ${outros.length > 1 ? "estão" : "está"} digitando...</span>`;
   }));
 }
-
 function setupPresence() {
   const myRef = ref(db, `smn/online/${user.uid}`);
   set(myRef, { nome: user.nome, cargo: user.cargo, at: Date.now() });
   onDisconnect(myRef).remove();
-
   onValue(ref(db, "smn/online"), snap => {
-    const arr = Object.values(snap.val() || {})
-      .sort((a, b) => (a.nome || "").localeCompare(b.nome || ""));
-
+    const arr = Object.values(snap.val() || {}).sort((a, b) => (a.nome || "").localeCompare(b.nome || ""));
     el.onlineList.innerHTML = arr.length
       ? arr.map(p => `
         <div class="member" data-user="${escapeHtml(p.nome)}">
@@ -1014,163 +1026,114 @@ function setupPresence() {
           <span style="color:#7C8AA5"> • ${escapeHtml(p.cargo || "")}</span>
         </div>`).join("")
       : `<p style="color:#7C8AA5;font-size:13px">Ninguém online</p>`;
-
     el.onlineList.querySelectorAll(".member").forEach(m => {
-      m.onclick = () => abrirDM(m.dataset.user);
+      m.onclick = () => { abrirDM(m.dataset.user); closeDrawer(); };
     });
   });
 }
-
 function carregarConversas() {
   onValue(ref(db, `smn/conversas/${user.uid}`), snap => {
-    const arr = Object.values(snap.val() || {})
-      .sort((a, b) => (b.ultimaMensagem || 0) - (a.ultimaMensagem || 0));
-
+    const arr = Object.values(snap.val() || {}).sort((a, b) => (b.ultimaMensagem || 0) - (a.ultimaMensagem || 0));
     el.dmList.innerHTML = arr.length
       ? arr.map(c => `
         <div class="member ${modo === "dm" && norm(alvoDM) === norm(c.nome) ? "active" : ""}" data-dm="${escapeHtml(c.nome)}">
           💬 ${escapeHtml(c.nome)}
         </div>`).join("")
       : `<p style="color:#7C8AA5;font-size:13px">Nenhuma conversa</p>`;
-
     el.dmList.querySelectorAll("[data-dm]").forEach(i => {
-      i.onclick = () => abrirDM(i.dataset.dm);
+      i.onclick = () => { abrirDM(i.dataset.dm); closeDrawer(); };
     });
   });
 }
-
 async function salvarConversaDM(nomeDestino) {
   const agora = Date.now();
-  await set(ref(db, `smn/conversas/${user.uid}/${norm(nomeDestino)}`), {
-    nome: nomeDestino,
-    ultimaMensagem: agora
-  });
-  await set(ref(db, `smn/conversas/${uidFromName(nomeDestino)}/${norm(user.nome)}`), {
-    nome: user.nome,
-    ultimaMensagem: agora
-  });
+  await set(ref(db, `smn/conversas/${user.uid}/${norm(nomeDestino)}`), { nome: nomeDestino, ultimaMensagem: agora });
+  await set(ref(db, `smn/conversas/${uidFromName(nomeDestino)}/${norm(user.nome)}`), { nome: user.nome, ultimaMensagem: agora });
 }
-
 async function abrirDM(nome) {
   if (!user || !nome || norm(nome) === norm(user.nome)) return;
-
   modo = "dm";
   alvoDM = nome;
   grupoAtual = null;
   canalAtual = "";
   renderCanais();
-
   el.canalTitulo.textContent = "💬 " + nome;
   el.modoLabel.textContent = "Mensagem privada";
   await salvarConversaDM(nome);
-
   const path = `smn/dm/${[norm(user.nome), norm(nome)].sort().join("_")}`;
   listenMsgs(path);
   setTimeout(() => addSys(`Conversa privada com ${nome}`), 50);
   carregarConversas();
 }
 
-/* =========================
-   GRUPOS
-========================= */
 function carregarGrupos() {
   onValue(ref(db, "smn/grupos"), snap => {
     const all = snap.val() || {};
     const meus = Object.entries(all).filter(([, g]) => g?.membros && g.membros[user.uid]);
-
     el.grupoList.innerHTML = meus.length
       ? meus.map(([id, g]) => `
         <button class="grupo-item ${grupoAtual === id ? "active" : ""}" data-g="${id}">
           <span>👥 ${escapeHtml(g.nome || id)}</span>
         </button>`).join("")
       : `<p style="color:#7C8AA5;font-size:12px">Nenhum grupo</p>`;
-
     el.grupoList.querySelectorAll("[data-g]").forEach(b => {
-      b.onclick = () => entrarGrupo(b.dataset.g, all[b.dataset.g]);
+      b.onclick = () => { entrarGrupo(b.dataset.g, all[b.dataset.g]); closeDrawer(); };
     });
   });
 }
-
 async function entrarGrupo(id, g) {
   if (!g?.membros?.[user.uid]) return alert("Você não está neste grupo.");
-
   modo = "grupo";
   grupoAtual = id;
   alvoDM = null;
   canalAtual = "";
   renderCanais();
-
   el.canalTitulo.textContent = "👥 " + (g.nome || id);
   el.modoLabel.textContent = "Grupo privado";
   listenMsgs(`smn/grupos/${id}/msgs`);
   setTimeout(() => addSys(`Grupo: ${g.nome || id}`), 50);
 }
-
 el.btnGrupo.onclick = async () => {
   if (!user) return;
   el.grupoMembros.innerHTML = await opcoesMembrosParaGrupo();
   el.modalGrupo.classList.add("open");
 };
-
 el.grupoCancel.onclick = () => el.modalGrupo.classList.remove("open");
-
 el.grupoOk.onclick = async () => {
   const nome = el.grupoNome.value.trim();
   if (!nome) return alert("Nome do grupo?");
-
   const selected = [...el.grupoMembros.selectedOptions].map(o => o.value);
   const membros = {};
   membros[user.uid] = { nome: user.nome, cargo: user.cargo };
-
   for (const n of selected) {
     const reg = await buscarUsuario(n);
-    membros[uidFromName(n)] = {
-      nome: reg?.nome || n,
-      cargo: reg?.cargo || "Membro"
-    };
+    membros[uidFromName(n)] = { nome: reg?.nome || n, cargo: reg?.cargo || "Membro" };
   }
-
   const id = push(ref(db, "smn/grupos")).key;
-  await set(ref(db, `smn/grupos/${id}`), {
-    nome,
-    dono: user.uid,
-    membros,
-    criado: Date.now()
-  });
-
+  await set(ref(db, `smn/grupos/${id}`), { nome, dono: user.uid, membros, criado: Date.now() });
   for (const uid of Object.keys(membros)) {
     if (uid !== user.uid) {
-      await pushNotif(uid, {
-        tipo: "grupo",
-        texto: `${user.nome} adicionou você ao grupo "${nome}"`
-      });
+      await pushNotif(uid, { tipo: "grupo", texto: `${user.nome} adicionou você ao grupo "${nome}"` });
     }
   }
-
   el.modalGrupo.classList.remove("open");
   el.grupoNome.value = "";
   entrarGrupo(id, { nome, membros });
 };
 
-/* =========================
-   STATS
-========================= */
 el.btnStats.onclick = async () => {
   if (!podeStats()) return alert("Estatísticas a partir de Capitão.");
   el.modalStats.classList.add("open");
   el.statsBody.textContent = "Carregando...";
-
   try {
     const [onlineSnap, notifSnap] = await Promise.all([
       get(ref(db, "smn/online")),
       get(ref(db, `smn/notificacoes/${user.uid}`))
     ]);
-
     const online = Object.keys(onlineSnap.val() || {}).length;
     const notifs = Object.keys(notifSnap.val() || {}).length;
     const msgsNaTela = msgCache.size;
     const meus = [...msgCache.values()].filter(m => m.uid === user.uid).length;
-
     el.statsBody.innerHTML = `
       <div class="stat-grid">
         <div class="stat-card"><div>Online agora</div><div class="v">${online}</div></div>
@@ -1179,63 +1142,32 @@ el.btnStats.onclick = async () => {
         <div class="stat-card"><div>Suas notifs</div><div class="v">${notifs}</div></div>
         <div class="stat-card"><div>Seu nível</div><div class="v">${nivelUser()}</div></div>
         <div class="stat-card"><div>Cargo</div><div class="v" style="font-size:14px">${escapeHtml(user.cargo)}</div></div>
-      </div>
-      <p style="color:#94A3B8;font-size:12px;margin-top:10px">
-        Permissões: fixar ${podeFixar() ? "sim" : "não"} · pilares ${user.pilar ? "sim" : "não"}
-      </p>`;
+      </div>`;
   } catch (e) {
     el.statsBody.textContent = "Erro: " + e.message;
   }
 };
-
 el.statsClose.onclick = () => el.modalStats.classList.remove("open");
 
-/* =========================
-   ENVIAR MENSAGEM
-========================= */
 async function pushMsg(extra = {}) {
   if (!user) return;
-
   if (modo === "canal") {
-    const cfg = CANAIS.find(c => c.id === canalAtual);
-    if (cfg && !podeCanal(cfg)) return alert("Sem permissão.");
+    const ccfg = CANAIS.find(c => c.id === canalAtual);
+    if (ccfg && !podeCanal(ccfg)) return alert("Sem permissão.");
   }
-
   const texto = extra.texto || "";
   const payload = {
-    uid: user.uid,
-    nome: user.nome,
-    cargo: user.cargo,
-    texto,
-    link: extra.link || null,
-    imagem: extra.imagem || null,
-    audio: extra.audio || null,
-    createdAt: Date.now(),
-    reacoes: {},
-    reads: {}
+    uid: user.uid, nome: user.nome, cargo: user.cargo, texto,
+    link: extra.link || null, imagem: extra.imagem || null, audio: extra.audio || null,
+    createdAt: Date.now(), reacoes: {}, reads: {}
   };
-
-  if (replyTo) {
-    payload.reply = {
-      key: replyTo.key,
-      nome: replyTo.nome,
-      texto: replyTo.texto
-    };
-  }
-
+  if (replyTo) payload.reply = { key: replyTo.key, nome: replyTo.nome, texto: replyTo.texto };
   await push(ref(db, caminhoMsgs()), payload);
-
-  const origem = modo === "dm"
-    ? "DM com você"
-    : modo === "grupo"
-      ? "grupo"
-      : `#${canalAtual}`;
-
+  const origem = modo === "dm" ? "DM com você" : modo === "grupo" ? "grupo" : `#${canalAtual}`;
   if (texto) await processarMencoes(texto, origem);
   if (modo === "dm" && alvoDM) await salvarConversaDM(alvoDM);
   clearReply();
 }
-
 async function sendMsg() {
   const texto = el.msgInput.value.trim();
   if (!texto) return;
@@ -1244,37 +1176,20 @@ async function sendMsg() {
   await pushMsg({ texto });
 }
 
-/* =========================
-   LINK / IMG / ÁUDIO
-========================= */
-el.btnLink.onclick = () => {
-  if (user) el.modalLink.classList.add("open");
-};
-
+el.btnLink.onclick = () => { if (user) el.modalLink.classList.add("open"); };
 el.linkCancel.onclick = () => el.modalLink.classList.remove("open");
-
 el.linkOk.onclick = async () => {
   const url = el.linkUrl.value.trim();
   if (!/^https?:\/\//i.test(url)) return alert("Link inválido.");
-  await pushMsg({
-    texto: el.msgInput.value.trim(),
-    link: { url, nome: el.linkNome.value.trim() || url }
-  });
-  el.msgInput.value = "";
-  el.linkUrl.value = "";
-  el.linkNome.value = "";
+  await pushMsg({ texto: el.msgInput.value.trim(), link: { url, nome: el.linkNome.value.trim() || url } });
+  el.msgInput.value = ""; el.linkUrl.value = ""; el.linkNome.value = "";
   el.modalLink.classList.remove("open");
 };
-
-el.btnImg.onclick = () => {
-  if (user) el.imgInput.click();
-};
-
+el.btnImg.onclick = () => { if (user) el.imgInput.click(); };
 el.imgInput.onchange = () => {
   const file = el.imgInput.files?.[0];
   if (!file) return;
   if (!file.type.startsWith("image/")) return alert("Só imagem.");
-
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
@@ -1284,17 +1199,13 @@ el.imgInput.onchange = () => {
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-
       let quality = 0.72;
       let data = canvas.toDataURL("image/jpeg", quality);
       while (data.length > MAX_IMG_KB * 1024 * 1.37 && quality > 0.4) {
         quality -= 0.08;
         data = canvas.toDataURL("image/jpeg", quality);
       }
-      if (data.length > MAX_IMG_KB * 1024 * 1.4) {
-        return alert("Imagem grande demais.");
-      }
-
+      if (data.length > MAX_IMG_KB * 1024 * 1.4) return alert("Imagem grande demais.");
       await pushMsg({ texto: el.msgInput.value.trim(), imagem: data });
       el.msgInput.value = "";
     };
@@ -1311,9 +1222,7 @@ async function toggleAudio() {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioChunks = [];
       mediaRecorder = new MediaRecorder(stream);
-      mediaRecorder.ondataavailable = e => {
-        if (e.data.size) audioChunks.push(e.data);
-      };
+      mediaRecorder.ondataavailable = e => { if (e.data.size) audioChunks.push(e.data); };
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach(t => t.stop());
         const blob = new Blob(audioChunks, { type: "audio/webm" });
@@ -1326,17 +1235,10 @@ async function toggleAudio() {
       gravando = true;
       el.btnAudio.classList.add("rec-on");
       el.btnAudio.textContent = "⏹️";
-      setTimeout(() => {
-        if (gravando) stopAudio();
-      }, MAX_AUDIO_SEC * 1000);
-    } catch {
-      alert("Microfone bloqueado.");
-    }
-  } else {
-    stopAudio();
-  }
+      setTimeout(() => { if (gravando) stopAudio(); }, MAX_AUDIO_SEC * 1000);
+    } catch { alert("Microfone bloqueado."); }
+  } else stopAudio();
 }
-
 function stopAudio() {
   if (mediaRecorder && gravando) {
     mediaRecorder.stop();
@@ -1347,40 +1249,21 @@ function stopAudio() {
 }
 el.btnAudio.onclick = toggleAudio;
 
-/* =========================
-   LOGIN
-========================= */
 async function login() {
   const nomeDigitado = el.nome.value.trim();
   const senha = el.senha.value;
   el.loginErro.textContent = "";
   el.btnLogin.disabled = true;
-
   try {
-    if (!nomeDigitado || !senha) {
-      el.loginErro.textContent = "Preencha nome e senha.";
-      return;
-    }
-
+    if (!nomeDigitado || !senha) { el.loginErro.textContent = "Preencha nome e senha."; return; }
     const keyExp = uidFromName(nomeDigitado);
     if (EXPULSOS.has(keyExp) || EXPULSOS.has(norm(nomeDigitado))) {
-      el.loginErro.textContent = "Acesso negado. Membro removido da Nova Nexus.";
-      return;
+      el.loginErro.textContent = "Acesso negado. Membro removido da Nova Nexus."; return;
     }
-
     const reg = await buscarUsuario(nomeDigitado);
-    if (!reg) {
-      el.loginErro.textContent = "Membro não encontrado.";
-      return;
-    }
-
-    if (!senhaBate(senha, reg)) {
-      el.loginErro.textContent = "Senha incorreta.";
-      return;
-    }
-
+    if (!reg) { el.loginErro.textContent = "Membro não encontrado."; return; }
+    if (!senhaBate(senha, reg)) { el.loginErro.textContent = "Senha incorreta."; return; }
     user = montarUser(reg);
-
     localStorage.setItem("smn_user", JSON.stringify({ nome: user.nome }));
     el.login.style.display = "none";
     el.msgInput.disabled = false;
@@ -1389,7 +1272,6 @@ async function login() {
     el.sideCargo.textContent = "Cargo: " + user.cargo + " · nível " + user.nivel;
     el.who.textContent = user.nome + " • " + user.cargo;
     setOnlineUI(true);
-
     renderCanais();
     setupPresence();
     carregarConversas();
@@ -1406,19 +1288,12 @@ async function login() {
   }
 }
 
-/* =========================
-   BOOT
-========================= */
 el.btnLogin.onclick = login;
-el.senha.addEventListener("keydown", e => {
-  if (e.key === "Enter") login();
-});
-el.nome.addEventListener("keydown", e => {
-  if (e.key === "Enter") login();
-});
+el.senha.addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+el.nome.addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 el.btnSend.onclick = sendMsg;
 el.msgInput.addEventListener("keydown", e => {
-  if (e.key === "Enter") sendMsg();
+  if (e.key === "Enter" && cfg.enterSend) sendMsg();
 });
 el.buscaCanal.addEventListener("input", aplicarBusca);
 
@@ -1428,8 +1303,6 @@ try {
 } catch {}
 
 carregarListaMembrosLogin();
-
-// expõe criarUsuario no console para Pilares (admin manual)
 window.criarUsuario = criarUsuario;
 window.buscarUsuario = buscarUsuario;
 </script>
