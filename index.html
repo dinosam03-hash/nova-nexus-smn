@@ -170,6 +170,7 @@
   </style>
 </head>
 <body>
+<body>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <div class="app">
   <header>
@@ -182,7 +183,6 @@
       <button class="icon-btn" id="btnNotif" title="Notificações">🔔<span class="badge" id="notifBadge" style="display:none">0</span></button>
       <button class="icon-btn" id="btnStats" title="Estatísticas">📊</button>
       <button class="icon-btn" id="btnGrupo" title="Criar grupo">👥</button>
-      <button class="icon-btn" id="btnCfg" title="Configurações">⚙️</button>
       <div class="status">
         <div id="conn" class="off">● OFFLINE</div>
         <small id="who">Não autenticado</small>
@@ -204,6 +204,11 @@
       <div id="onlineList"><p style="color:#7C8AA5;font-size:13px">Aguardando...</p></div>
       <h2>DMs</h2>
       <div id="dmList"><p style="color:#7C8AA5;font-size:13px">Nenhuma conversa</p></div>
+      <div style="margin-top:14px">
+        <button class="channel" id="btnCfg" title="Configurações" style="justify-content:center;font-weight:700">
+          ⚙️ Configurações
+        </button>
+      </div>
     </aside>
 
     <section class="chat-wrap">
@@ -339,7 +344,6 @@
     </div>
   </div>
 </div>
-
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyD1YbeRE0XMD4HZn-3hulQYuHa10nXFeoQ",
